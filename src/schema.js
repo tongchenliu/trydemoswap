@@ -32,6 +32,24 @@ const STATEMENTS = [
   // One row per person per day they were here signed in.
   `CREATE TABLE IF NOT EXISTS seen (
      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, PRIMARY KEY (user_id, day))`,
+  // Uploaded web games. `build` is the live copy; its files sit in storage under g/<id>/<build>/.
+  `CREATE TABLE IF NOT EXISTS games (
+     id INTEGER PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     title TEXT NOT NULL, tagline TEXT NOT NULL, about TEXT NOT NULL, controls TEXT NOT NULL, tags TEXT NOT NULL,
+     phone INTEGER NOT NULL, visibility TEXT NOT NULL, cover TEXT, shots TEXT NOT NULL DEFAULT '[]',
+     build TEXT, bytes INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0,
+     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS games_user ON games(user_id)`,
+  // Every copy that takes up storage, finished or not.
+  `CREATE TABLE IF NOT EXISTS uploads (
+     build TEXT PRIMARY KEY, game_id INTEGER NOT NULL, files INTEGER NOT NULL DEFAULT 0,
+     bytes INTEGER NOT NULL DEFAULT 0, live INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`,
+  // One row per person per game per day.
+  `CREATE TABLE IF NOT EXISTS plays (
+     game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE, day TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (game_id, day, who))`,
+  `CREATE TABLE IF NOT EXISTS reports (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+     reason TEXT NOT NULL, note TEXT NOT NULL, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS throttle (key TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS throttle_key ON throttle(key, at)`,

@@ -24,3 +24,12 @@ Add these in Cloudflare under the Worker's Settings > Variables and Secrets. Nev
 ## Site owner
 
 The accounts listed in the `owners` table can read visitor messages on their account page and open `/stats`. Add one with the account's id: `INSERT INTO owners(user_id) VALUES('...')`. Owners are not counted in the stats. From `/stats` an owner can create a link that shows only the totals.
+
+## Uploaded games
+
+Developers upload a web build as a .zip at `/upload`. The browser unpacks it and sends the files one by one; `src/games.js` checks each one and stores it in the R2 bucket `trydemoswap-games`. `play/` is a second Worker that serves those files at `play.trydemoswap.com` inside a sandbox, so a game can't reach accounts or other sites. Limits: 300 MB and 1,000 files per game, 95 MB per file, 5 games per account, and uploads stop at 9 GB in total to stay inside the free storage.
+
+To run both parts locally, start them one after the other:
+
+    npx wrangler dev --port 8799 --persist-to /tmp/ds --var PLAY_ORIGIN:http://127.0.0.1:8798
+    npx wrangler dev -c play/wrangler.jsonc --port 8798 --persist-to /tmp/ds --var MAIN_ORIGIN:http://localhost:8799

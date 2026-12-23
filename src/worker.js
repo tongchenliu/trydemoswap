@@ -1,97 +1,9 @@
 import { ready } from "./schema.js";
 import { mailOn, sendMail, codeMail, noteMail } from "./mail.js";
+import { SESSION, FLOW, DAY, TOPICS, now, Fail, cookie, readCookie, json, redirect, body, str, cleanName, cleanEmail, cleanKey, ipOf, tooMany, hit, startSession, currentUser, mustUser, isAdmin } from "./base.js";
+import { games, gamePage, image, removeAll } from "./games.js";
 import { b64u, unb64u, random, sha256, sameText, hashKey } from "./crypto.js";
 
-const SESSION = "__Host-ds_session";
-const FLOW = "__Host-ds_flow";
-const DAY = 86400;
-const TOPICS = ["general", "bug", "idea", "developer"];
-const now = () => Math.floor(Date.now() / 1000);
-
-class Fail extends Error {
-  constructor(status, code) { super(code); this.status = status; this.code = code; }
-}
-
-/* ---------- small helpers ---------- */
-const cookie = (name, value, age) => `${name}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
-function readCookie(req, name) {
-  for (const part of (req.headers.get("Cookie") || "").split(/;\s*/)) {
-    const i = part.indexOf("=");
-    if (part.slice(0, i) === name) return part.slice(i + 1);
-  }
-  return null;
-}
-function json(data, status = 200, cookies = []) {
-  const h = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-  for (const c of cookies) h.append("Set-Cookie", c);
-  return new Response(JSON.stringify(data), { status, headers: h });
-}
-function redirect(to, cookies = []) {
-  const h = new Headers({ Location: to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
-  for (const c of cookies) h.append("Set-Cookie", c);
-  return new Response(null, { status: 302, headers: h });
-}
-async function body(req, url) {
-  // Only our own pages may change anything.
-  if (req.headers.get("Origin") !== url.origin) throw new Fail(403, "bad_origin");
-  if (!(req.headers.get("Content-Type") || "").startsWith("application/json")) throw new Fail(415, "bad_type");
-  const text = await req.text();
-  if (text.length > 12000) throw new Fail(413, "too_long");
-  let data;
-  try { data = JSON.parse(text); } catch { throw new Fail(400, "bad_json"); }
-  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Fail(400, "bad_json");
-  return data;
-}
-const str = (v) => (typeof v === "string" ? v.trim() : "");
-function cleanName(v) {
-  const s = str(v).replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim();
-  const n = [...s].length;
-  if (n < 1 || n > 24) throw new Fail(400, "bad_name");
-  return s;
-}
-function cleanEmail(v) {
-  const s = str(v).toLowerCase();
-  if (s.length > 254 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>".]{2,}$/.test(s)) throw new Fail(400, "bad_email");
-  return s;
-}
-const cleanKey = (v) => { if (!/^[A-Za-z0-9_-]{43}$/.test(str(v))) throw new Fail(400, "bad_password"); return str(v); };
-
-/* ---------- throttling ---------- */
-const ipOf = (req) => req.headers.get("CF-Connecting-IP") || "local";
-async function tooMany(db, key, max, seconds) {
-  const r = await db.prepare("SELECT COUNT(*) AS n FROM throttle WHERE key=? AND at>?").bind(await sha256(key), now() - seconds).first();
-  return r.n >= max;
-}
-async function hit(db, ...keys) {
-  const at = now(), rows = await Promise.all(keys.map(sha256));
-  await db.batch([
-    ...rows.map((k) => db.prepare("INSERT INTO throttle(key,at) VALUES(?,?)").bind(k, at)),
-    db.prepare("DELETE FROM throttle WHERE at<?").bind(at - DAY),
-    db.prepare("DELETE FROM codes WHERE expires_at<?").bind(at),
-  ]);
-}
-
-/* ---------- sessions ---------- */
-async function startSession(db, userId) {
-  const token = random(), t = now();
-  await db.batch([
-    db.prepare("DELETE FROM sessions WHERE expires_at<?").bind(t),
-    db.prepare("INSERT INTO sessions(id,user_id,expires_at) VALUES(?,?,?)").bind(await sha256(token), userId, t + 30 * DAY),
-  ]);
-  return cookie(SESSION, token, 30 * DAY);
-}
-async function currentUser(req, db) {
-  const token = readCookie(req, SESSION);
-  if (!token) return null;
-  return db.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.expires_at>?")
-    .bind(await sha256(token), now()).first();
-}
-async function mustUser(req, db) {
-  const u = await currentUser(req, db);
-  if (!u) throw new Fail(401, "signed_out");
-  return u;
-}
-const isAdmin = async (db, user) => !!(await db.prepare("SELECT 1 FROM owners WHERE user_id=?").bind(user.id).first());
 async function profile(db, env, u) {
   const [ids, pw, pts, log] = await db.batch([
     db.prepare("SELECT provider, uid FROM identities WHERE user_id=?").bind(u.id),
@@ -198,7 +110,7 @@ async function login(req, url, env) {
 
 /* ---------- Steam and Google ---------- */
 function beginFlow(url, extra = {}) {
-  const flow = { state: random(16), link: url.searchParams.get("link") === "1", ...extra };
+  const flow = { state: random(16), link: url.searchParams.get("link") === "1", up: url.searchParams.get("to") === "upload", ...extra };
   return { flow, set: cookie(FLOW, b64u(new TextEncoder().encode(JSON.stringify(flow))), 600) };
 }
 function readFlow(req, url) {
@@ -233,7 +145,7 @@ async function steamIdentity(req, url, env) {
   send.set("openid.mode", "check_authentication");
   const r = await fetch("https://steamcommunity.com/openid/login", { method: "POST", body: send });
   if (!r.ok || !/^is_valid:true$/m.test(await r.text())) throw new Fail(400, "steam_failed");
-  const who = { provider: "steam", uid: id[1], name: "Steam player", avatar: null, link: flow.link };
+  const who = { provider: "steam", uid: id[1], name: "Steam player", avatar: null, link: flow.link, back: flow.up && "/upload" };
   if (env.STEAM_API_KEY) {
     try {
       const s = await fetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${encodeURIComponent(env.STEAM_API_KEY)}&steamids=${id[1]}`);
@@ -274,7 +186,7 @@ async function googleIdentity(req, url, env) {
     c.exp > now() && flow.nonce && c.nonce === flow.nonce && c.sub;
   if (!ok) throw new Fail(400, "google_failed");
   return {
-    provider: "google", uid: String(c.sub), name: c.given_name || c.name || "Player", link: flow.link,
+    provider: "google", uid: String(c.sub), name: c.given_name || c.name || "Player", link: flow.link, back: flow.up && "/upload",
     avatar: /^https:\/\//.test(c.picture || "") ? c.picture : null, email: c.email_verified ? String(c.email).toLowerCase() : null,
   };
 }
@@ -294,7 +206,7 @@ async function finish(req, env, who) {
         ]);
       } catch (e) { if (/UNIQUE/i.test(String(e))) throw new Fail(409, "already_linked"); throw e; }
     }
-    return redirect("/account?ok=linked", [clear]);
+    return redirect(who.back || "/account?ok=linked", [clear]);
   }
   if (!owner) {
     const id = crypto.randomUUID();
@@ -307,7 +219,7 @@ async function finish(req, env, who) {
       owner = { user_id: id };
     } catch (e) { owner = await find(); if (!owner) throw e; }
   }
-  return redirect("/account", [clear, await startSession(db, owner.user_id)]);
+  return redirect(who.back || "/account", [clear, await startSession(db, owner.user_id)]);
 }
 
 /* ---------- account and feedback ---------- */
@@ -330,6 +242,7 @@ async function logout(req, url, env) {
 async function deleteAccount(req, url, env) {
   const u = await mustUser(req, env.DB), d = await body(req, url);
   if (d.confirm !== true) throw new Fail(400, "not_confirmed");
+  await removeAll(env, u.id);
   await env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id).run();
   return json({ ok: true }, 200, [cookie(SESSION, "", 0)]);
 }
@@ -370,7 +283,7 @@ async function stats(req, env) {
   if (given === null) await mustOwner(req, db);
   else if (!saved || !sameText(given, saved)) throw new Fail(404, "link_off");
   const days = lastDays(30), other = "NOT IN (SELECT user_id FROM owners)";
-  const [users, hours, active, back, pw, ids, notes] = await db.batch([
+  const [users, hours, active, back, pw, ids, notes, listed, plays] = await db.batch([
     db.prepare(`SELECT COUNT(*) AS n FROM users WHERE id ${other}`),
     db.prepare(`SELECT created_at/3600 AS h, COUNT(*) AS n FROM users WHERE created_at>? AND id ${other} GROUP BY h`).bind(now() - 32 * DAY),
     db.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM seen WHERE day>=? AND user_id ${other}`).bind(days[23]),
@@ -378,13 +291,15 @@ async function stats(req, env) {
     db.prepare(`SELECT COUNT(*) AS n FROM passwords WHERE user_id ${other}`),
     db.prepare(`SELECT provider, COUNT(*) AS n FROM identities WHERE user_id ${other} GROUP BY provider`),
     db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(topic='developer'),0) AS dev FROM messages WHERE user_id IS NULL OR user_id ${other}`),
+    db.prepare("SELECT COUNT(*) AS n FROM games WHERE build IS NOT NULL AND removed=0 AND visibility!='private'"),
+    db.prepare(`SELECT COUNT(*) AS n FROM plays p JOIN games g ON g.id=p.game_id WHERE p.who<>g.user_id AND p.who ${other}`),
   ]);
   const per = Object.fromEntries(days.map((d) => [d, 0]));
   for (const r of hours.results) { const d = dayOf(r.h * 3600); if (d in per) per[d] += r.n; }
   const by = Object.fromEntries(ids.results.map((r) => [r.provider, r.n])), joined = days.map((d) => per[d]);
   return json({
     users: users.results[0].n, week: joined.slice(-7).reduce((a, b) => a + b, 0), active: active.results[0].n, back: back.results[0].n,
-    messages: notes.results[0].n, developers: notes.results[0].dev, days, joined,
+    messages: notes.results[0].n, developers: notes.results[0].dev, games: listed.results[0].n, plays: plays.results[0].n, days, joined,
     logins: { email: pw.results[0].n, steam: by.steam || 0, google: by.google || 0 }, at: now(),
     ...(given === null && { owner: true, share: saved }),
   });
@@ -402,12 +317,16 @@ const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
-    if (!path.startsWith("/api/") && !path.startsWith("/auth/")) return env.ASSETS.fetch(req);
+    if (path.startsWith("/img/")) return image(req, url, env);
+    if (!/^\/(api|auth|g)\//.test(path)) return env.ASSETS.fetch(req);
     try {
       await ready(env.DB);
       if (req.method === "POST" && POST[path]) return await POST[path](req, url, env, ctx);
+      const g = path.startsWith("/api/") && (await games(req, url, env, ctx));
+      if (g) return g;
+      if (path.startsWith("/g/")) return await gamePage(req, url, env);
       if (req.method === "GET") {
-        if (path === "/api/me") { const u = await currentUser(req, env.DB); if (u) ctx.waitUntil(sawToday(env.DB, u)); return json({ user: u && (await profile(env.DB, env, u)), google: googleOn(env), mail: mailOn(env) }); }
+        if (path === "/api/me") { const u = await currentUser(req, env.DB); if (u) ctx.waitUntil(sawToday(env.DB, u)); return json({ user: u && (await profile(env.DB, env, u)), google: googleOn(env), mail: mailOn(env), uploads: !!(env.GAMES && env.PLAY_ORIGIN) }); }
         if (path === "/api/stats") return await stats(req, env);
         if (path === "/api/inbox") return await inbox(req, env);
         if (path === "/auth/steam") return steamStart(url);

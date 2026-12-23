@@ -31,10 +31,13 @@
           <div id="ask" hidden><p style="font-weight:700;margin:0 0 12px" data-t="sure"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn red small" id="yes" type="button" data-t="yes_delete">Yes, delete it</button><button class="btn small" id="no" type="button" data-t="cancel">Keep it</button></div></div></section>
       </div>
     </div>
+    <section class="sec" id="gamesSec"><h2 data-t="g_mine">My games</h2><ul class="list" id="myGames"></ul><p class="hint" id="noGames" style="margin:0 0 16px" data-t="g_none" hidden></p><a class="btn small" style="display:inline-flex" id="newGame" href="/upload" data-t="g_new" hidden>Upload a game</a></section>
+    <section class="sec" id="reportsSec" hidden><h2 data-t="g_reports">Reported games</h2><p class="hint" id="noReports" data-t="g_reports_none" hidden></p><ul class="list" id="reports"></ul></section>
     <section class="sec" id="inbox" hidden><h2 data-t="inbox">Messages from visitors</h2><p class="hint" id="inboxNone" data-t="inbox_none"></p><ul class="list" id="messages"></ul></section>
   </div>
 </main>
 <footer><a href="/" data-t="home">Home</a> &nbsp; <a href="/feedback" data-t="f_feedback">Feedback</a> &nbsp; <a href="/privacy" data-t="f_privacy">Privacy</a></footer>
+<script src="/games.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

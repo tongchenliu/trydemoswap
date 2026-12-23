@@ -18,7 +18,7 @@
       signout: "Sign out", points: "Points", pts: "points", no_points: "No points yet. When a developer marks your feedback helpful, the points show up here.",
       logins: "Ways to sign in", linked: "Linked", link: "Link", not_linked: "Not linked", steam_why: "Needed to check playtime and receive keys",
       google_why: "Sign in with one click", email_pw: "Email and password", profile: "Profile", contact: "Contact email", login_email: "This is your sign-in email.",
-      save: "Save", saved: "Saved.", linked_ok: "Linked.", danger: "Delete account", danger_s: "Removes your profile, points and sign-in methods for good. This can't be undone.",
+      save: "Save", saved: "Saved.", linked_ok: "Linked.", danger: "Delete account", danger_s: "Removes your profile, points, sign-in methods and uploaded games for good. This can't be undone.",
       do_delete: "Delete my account", sure: "Delete your account and all your points for good?", yes_delete: "Yes, delete it", cancel: "Keep it",
       inbox: "Messages from visitors", inbox_none: "No messages yet.", since: "Member since {d}",
       f_privacy: "Privacy", f_feedback: "Feedback", home: "Home",
@@ -33,7 +33,7 @@
       t_stats: "DemoSwap in numbers", s_stats: "Counted live from our database. The owner's own account is left out.",
       st_users: "people signed up", st_week: "{n} new in the last 7 days", st_active: "active in the last 7 days", st_back: "came back on another day", st_messages: "messages received", st_dev: "from developers who want to list a game",
       st_new: "New sign-ups per day", st_new_s: "Last 30 days, New York time", st_none: "No sign-ups in the last 30 days yet.", st_table: "Show as a table", st_day: "Day", st_count: "Sign-ups",
-      st_how: "How people sign in", st_how_s: "One person can use more than one.", st_email: "Email", st_play: "Playtests and rewards", st_done: "Playtests finished", st_keys: "Games traded for points", st_soon: "Not open yet",
+      st_how: "How people sign in", st_how_s: "One person can use more than one.", st_email: "Email", st_play: "Games and playtests", st_games: "Games listed", st_plays: "Times a game was started", st_done: "Playtests finished with feedback", st_keys: "Games traded for points", st_soon: "Not open yet",
       st_share: "Show it to someone", st_share_s: "Anyone with the link sees these totals, never names or emails. They can't open your account.", st_make: "Create a link", st_copy: "Copy link", st_copied: "Link copied.", st_stop: "Turn the link off", st_stopped: "The link no longer works.",
       st_at: "Updated {d}", st_open: "See site stats", e_link_off: "This link has been turned off. Ask the person who sent it for a new one.", e_not_admin: "Only the site owner can open this page.",
       e_offline: "Can't reach DemoSwap. Check your connection and try again.", e_server: "Something broke on our side. Try again in a minute."
@@ -55,7 +55,7 @@
       signout: "退出登录", points: "积分", pts: "积分", no_points: "还没有积分。开发者把你的反馈标为有用以后，积分就会出现在这里。",
       logins: "登录方式", linked: "已绑定", link: "绑定", not_linked: "未绑定", steam_why: "核实试玩时长、领取激活码要用到",
       google_why: "以后一键登录", email_pw: "邮箱和密码", profile: "个人资料", contact: "联系邮箱", login_email: "这是你的登录邮箱。",
-      save: "保存", saved: "已保存。", linked_ok: "绑定成功。", danger: "删除账号", danger_s: "个人资料、积分和登录方式会永久删除，无法恢复。",
+      save: "保存", saved: "已保存。", linked_ok: "绑定成功。", danger: "删除账号", danger_s: "个人资料、积分、登录方式和你上传的游戏会永久删除，无法恢复。",
       do_delete: "删除我的账号", sure: "确定永久删除账号和全部积分吗？", yes_delete: "确定删除", cancel: "先不删",
       inbox: "访客留言", inbox_none: "还没有留言。", since: "{d} 加入",
       f_privacy: "隐私说明", f_feedback: "反馈", home: "首页",
@@ -70,12 +70,13 @@
       t_stats: "DemoSwap 数据", s_stats: "直接从数据库里实时算出来的，不算站长自己的账号。",
       st_users: "人注册", st_week: "最近 7 天新增 {n} 人", st_active: "人最近 7 天来过", st_back: "人不止来过一天", st_messages: "条留言", st_dev: "条来自想上架游戏的开发者",
       st_new: "每天新增用户", st_new_s: "最近 30 天，按纽约时间", st_none: "最近 30 天还没有人注册。", st_table: "用表格看", st_day: "日期", st_count: "新增",
-      st_how: "大家怎么登录", st_how_s: "一个人可以用好几种方式。", st_email: "邮箱", st_play: "试玩和兑换", st_done: "完成的试玩", st_keys: "用积分换走的游戏", st_soon: "还没开放",
+      st_how: "大家怎么登录", st_how_s: "一个人可以用好几种方式。", st_email: "邮箱", st_play: "游戏和试玩", st_games: "上架的游戏", st_plays: "开始试玩的次数", st_done: "写了反馈的试玩", st_keys: "用积分换走的游戏", st_soon: "还没开放",
       st_share: "给别人看", st_share_s: "拿到链接的人只能看到这些总数，看不到任何人的名字和邮箱，也进不了你的账号。", st_make: "生成链接", st_copy: "复制链接", st_copied: "链接已复制。", st_stop: "停用链接", st_stopped: "链接已经失效。",
       st_at: "更新于 {d}", st_open: "看网站数据", e_link_off: "这个链接已经停用了，找发给你的人要一个新的。", e_not_admin: "只有站长能打开这个页面。",
       e_offline: "连不上 DemoSwap，检查一下网络再试。", e_server: "我们这边出了点问题，一分钟后再试。"
     }
   };
+  if (window.DStext) for (var L in T) Object.assign(T[L], window.DStext[L]);
   var lang = "en", $ = function (id) { return document.getElementById(id); }, page = document.body.dataset.page;
   try { lang = localStorage.getItem("ds_lang") || ""; } catch (e) { lang = ""; }
   if (lang !== "zh" && lang !== "en") lang = /^zh/i.test(navigator.language || "") ? "zh" : "en";
@@ -199,6 +200,7 @@
       $("del").addEventListener("click", function () { $("ask").hidden = false; $("del").hidden = true; $("no").focus(); });
       $("no").addEventListener("click", function () { $("ask").hidden = true; $("del").hidden = false; $("del").focus(); });
       $("yes").addEventListener("click", async function () { try { await api("/api/delete-account", { confirm: true }); location.href = "/"; } catch (e) { say(e.message); } });
+      if (window.DSgames) window.DSgames({ me: me, li: li, day: day, t: t, $: $, api: api, say: say, onLang: onLang, paint: paint });
       if (u.admin) $("toStats").hidden = false;
       if (u.admin) api("/api/inbox").then(function (r) {
         $("inbox").hidden = false; $("inboxNone").hidden = r.messages.length > 0;
@@ -231,6 +233,7 @@
         $("rows").replaceChildren.apply($("rows"), s.days.map(function (d, i) { var r = el("tr"); r.append(el("td", "", date(d)), el("td", "", num(s.joined[i]))); return r; }).reverse());
         $("how").replaceChildren(row(t("st_email"), num(s.logins.email)), row("Steam", num(s.logins.steam)), row("Google", num(s.logins.google)));
         $("play").replaceChildren(row(t("st_done"), t("st_soon"), true), row(t("st_keys"), t("st_soon"), true));
+        $("play").prepend(row(t("st_games"), num(s.games)), row(t("st_plays"), num(s.plays)));
         $("at").textContent = t("st_at", { d: new Date(s.at * 1000).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { dateStyle: "medium", timeStyle: "short" }) });
         $("share").hidden = !s.owner; $("off").hidden = !!s.share; $("on").hidden = !s.share; if (s.share) $("url").value = link();
       }
@@ -244,7 +247,7 @@
   (async function () {
     paint();
     if (q.get("error")) say(q.get("error"));
-    if (page === "privacy" || page === "404") return;
+    if (!pages[page]) { if (window.DSpage) window.DSpage({ page: page, t: t, $: $, api: api, say: say, bad: bad, submit: submit, onLang: onLang, paint: paint, q: q }); return; }
     if (page === "stats") { pages.stats(); return; }
     if (page !== "account") pages[page]({});
     var me; try { me = await api("/api/me"); } catch (e) { me = { user: null }; if (page === "account") { say(e.message); return; } }
