@@ -1,0 +1,142 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { getPlatformProxy } from "wrangler";
+import worker from "../src/worker.js";
+
+const O = "https://trydemoswap.com";
+let proxy, env, mails, steamSays, google, realFetch = globalThis.fetch;
+before(async () => { proxy = await getPlatformProxy({ persist: false }); });
+after(async () => { globalThis.fetch = realFetch; await proxy.dispose(); });
+beforeEach(async () => {
+  mails = []; steamSays = "ns:x\nis_valid:true\n"; google = null;
+  env = { DB: proxy.env.DB, RESEND_API_KEY: "test" };
+  await worker.fetch(new Request(O + "/api/me"), env, ctx);
+  await env.DB.batch(["messages", "throttle", "codes", "users"].map((t) => env.DB.prepare("DELETE FROM " + t)));
+  globalThis.fetch = async (u, o) => {
+    u = String(u);
+    if (u.includes("api.resend.com")) { mails.push(JSON.parse(o.body)); return new Response("{}"); }
+    if (u.includes("steamcommunity.com")) return new Response(steamSays);
+    if (u.includes("oauth2.googleapis.com")) return Response.json({ id_token: "x." + Buffer.from(JSON.stringify(google)).toString("base64url") + ".y" });
+    throw new Error("unexpected call " + u);
+  };
+});
+const waits = [], ctx = { waitUntil: (p) => waits.push(p) };
+const key = (c) => c.repeat(43);
+class Browser {
+  jar = {}; constructor(ip = "1.1.1.1") { this.ip = ip; }
+  async go(path, data, headers = {}) {
+    const h = { "CF-Connecting-IP": this.ip, Cookie: Object.entries(this.jar).map(([k, v]) => k + "=" + v).join("; "), ...(data !== undefined && { Origin: O, "Content-Type": "application/json" }), ...headers };
+    const r = await worker.fetch(new Request(O + path, { method: data === undefined ? "GET" : "POST", headers: h, body: data === undefined ? undefined : JSON.stringify(data) }), env, ctx);
+    for (const c of r.headers.getSetCookie()) {
+      assert.match(c, /^__Host-\w+=[^;]*; Path=\/; Max-Age=\d+; HttpOnly; Secure; SameSite=Lax$/);
+      const [k, v] = c.split(";")[0].split(/=(.*)/); if (/Max-Age=0;/.test(c)) delete this.jar[k]; else this.jar[k] = v;
+    }
+    return { status: r.status, to: r.headers.get("Location"), body: r.status === 302 ? null : await r.json() };
+  }
+  me = async () => (await this.go("/api/me")).body.user;
+  async join(email, k = key("a"), name = "Tong") {
+    assert.deepEqual((await this.go("/api/signup", { name, email, key: k })).body, { step: "code" });
+    return this.go("/api/signup/verify", { email, code: lastCode() });
+  }
+  async steam(id = "76561198000000001", { link = "", edit = (p) => p } = {}) {
+    const s = await this.go("/auth/steam" + link), q = new URL(s.to).searchParams, back = new URL(q.get("openid.return_to"));
+    const p = { "openid.mode": "id_res", "openid.op_endpoint": "https://steamcommunity.com/openid/login", "openid.claimed_id": "https://steamcommunity.com/openid/id/" + id, "openid.identity": "https://steamcommunity.com/openid/id/" + id, "openid.return_to": back.href, "openid.response_nonce": "n", "openid.signed": "signed,op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle" };
+    for (const [k, v] of Object.entries(edit(p))) back.searchParams.set(k, v);
+    return this.go(back.pathname + back.search);
+  }
+}
+const lastCode = () => /\b\d{6}\b/.exec(mails.at(-1).text)[0];
+
+test("create account needs the emailed code, then signs in", async () => {
+  const b = new Browser();
+  await b.go("/api/signup", { name: "Tong", email: "A@Ex.com", key: key("a"), lang: "zh" });
+  assert.equal(await b.me(), null);
+  assert.equal(mails[0].to[0], "a@ex.com"); assert.match(mails[0].subject, /验证码/);
+  assert.equal((await b.go("/api/signup/verify", { email: "a@ex.com", code: lastCode() === "000000" ? "000001" : "000000" })).body.error, "wrong_code");
+  assert.equal((await b.go("/api/signup/verify", { email: "a@ex.com", code: lastCode() })).status, 200);
+  const me = await b.me(); assert.equal(me.name, "Tong"); assert.equal(me.points, 0); assert.equal(me.logins.email, "a@ex.com");
+  assert.equal((await b.go("/api/signup/verify", { email: "a@ex.com", code: lastCode() })).body.error, "code_expired");
+  assert.equal((await new Browser().go("/api/signup", { name: "X", email: "a@ex.com", key: key("b") })).body.error, "email_taken");
+});
+test("five wrong codes burn the code, even sent at once", async () => {
+  const b = new Browser(); await b.go("/api/signup", { name: "T", email: "a@ex.com", key: key("a") });
+  const good = lastCode(), wrong = good === "111111" ? "222222" : "111111";
+  await Promise.all(Array.from({ length: 12 }, () => b.go("/api/signup/verify", { email: "a@ex.com", code: wrong })));
+  assert.equal((await b.go("/api/signup/verify", { email: "a@ex.com", code: good })).body.error, "code_expired");
+});
+test("sign in, wrong password, lockout, sign out", async () => {
+  await new Browser().join("a@ex.com"); const b = new Browser("2.2.2.2");
+  const w = await b.go("/api/login", { email: "a@ex.com", key: key("z") }), u = await b.go("/api/login", { email: "no@ex.com", key: key("z") });
+  assert.deepEqual([w.status, w.body], [u.status, u.body]);
+  assert.equal((await b.go("/api/login", { email: "A@EX.com ", key: key("a") })).status, 200); assert.ok(await b.me());
+  const old = { ...b.jar }; await b.go("/api/logout", {}); assert.equal(await b.me(), null);
+  b.jar = old; assert.equal(await b.me(), null, "old cookie must be dead");
+  for (let i = 0; i < 8; i++) await b.go("/api/login", { email: "a@ex.com", key: key("z") });
+  assert.equal((await b.go("/api/login", { email: "a@ex.com", key: key("a") })).status, 429);
+  assert.equal((await new Browser("3.3.3.3").go("/api/login", { email: "a@ex.com", key: key("a") })).status, 200, "someone else's guesses must not lock the owner out");
+});
+test("reset changes the password and signs out other devices", async () => {
+  const a = new Browser(); await a.join("a@ex.com"); const b = new Browser("2.2.2.2"), n = mails.length;
+  assert.deepEqual((await b.go("/api/reset", { email: "no@ex.com" })).body, { step: "code" }); assert.equal(mails.length, n);
+  assert.deepEqual((await b.go("/api/reset", { email: "a@ex.com" })).body, { step: "code" });
+  assert.equal((await b.go("/api/signup/verify", { email: "a@ex.com", code: lastCode() })).status, 400, "a reset code is no sign-up code");
+  assert.equal((await b.go("/api/reset/verify", { email: "a@ex.com", code: lastCode(), key: key("n") })).status, 200);
+  assert.ok(await b.me()); assert.equal(await a.me(), null);
+  assert.equal((await a.go("/api/login", { email: "a@ex.com", key: key("a") })).status, 401);
+  assert.equal((await a.go("/api/login", { email: "a@ex.com", key: key("n") })).status, 200);
+});
+test("Steam: sign in, come back, and refuse anything forged", async () => {
+  const b = new Browser(); assert.equal((await b.steam()).to, "/account"); assert.equal((await b.me()).logins.steam, "76561198000000001");
+  const c = new Browser(); await c.steam(); assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM users").first()).n, 1);
+  const bad = async (opt, says) => { const x = new Browser(); if (says) steamSays = says; const r = await x.steam("76561198000000002", opt); assert.match(r.to, /^\/login\?error=/); assert.equal(await x.me(), null); steamSays = "is_valid:true\n"; };
+  await bad({}, "is_valid:false\n");
+  await bad({ edit: (p) => ({ ...p, "openid.op_endpoint": "https://evil.example/openid" }) });
+  await bad({ edit: (p) => ({ ...p, "openid.claimed_id": "https://evil.example/openid/id/76561198000000002" }) });
+  await bad({ edit: (p) => ({ ...p, "openid.return_to": "https://evil.example/" }) });
+  await bad({ edit: (p) => ({ ...p, "openid.signed": "mode" }) });
+  const s = await b.go("/auth/steam"), v = new Browser(); // victim opens the attacker's link without the matching cookie
+  assert.equal((await v.go(new URL(new URL(s.to).searchParams.get("openid.return_to")).pathname + new URL(new URL(s.to).searchParams.get("openid.return_to")).search)).to, "/login?error=expired");
+});
+test("linking Steam to an email account, and not stealing a linked one", async () => {
+  const b = new Browser(); await b.join("a@ex.com"); assert.equal((await b.steam("76561198000000009", { link: "?link=1" })).to, "/account?ok=linked");
+  const me = await b.me(); assert.equal(me.logins.email, "a@ex.com"); assert.equal(me.logins.steam, "76561198000000009");
+  const c = new Browser("2.2.2.2"); await c.join("c@ex.com"); assert.equal((await c.steam("76561198000000009", { link: "?link=1" })).to, "/account?error=already_linked");
+  assert.equal((await c.me()).logins.steam, null);
+});
+test("Google: works when set up, checks the token, never merges by email", async () => {
+  assert.equal((await new Browser().go("/auth/google")).to, "/login?error=google_off");
+  Object.assign(env, { GOOGLE_CLIENT_ID: "cid", GOOGLE_CLIENT_SECRET: "s" });
+  const run = async (b, over = {}) => { const q = new URL((await b.go("/auth/google")).to).searchParams; google = { iss: "https://accounts.google.com", aud: "cid", exp: 9e9, nonce: q.get("nonce"), sub: "g1", name: "Tong Liu", given_name: "Tong", email: "a@ex.com", email_verified: true, ...over }; return b.go("/auth/google/callback?code=c&state=" + q.get("state")); };
+  await new Browser().join("a@ex.com");
+  const b = new Browser(); assert.equal((await run(b)).to, "/account"); const me = await b.me(); assert.equal(me.logins.google, true); assert.equal(me.logins.email, null);
+  for (const o of [{ aud: "other" }, { nonce: "x" }, { exp: 1 }, { iss: "https://evil.example" }]) assert.equal((await run(new Browser(), o)).to, "/login?error=google_failed");
+});
+test("other sites can't post, and odd input is refused", async () => {
+  const b = new Browser(); await b.join("a@ex.com");
+  assert.equal((await b.go("/api/delete-account", { confirm: true }, { Origin: "https://evil.example" })).status, 403);
+  assert.equal((await b.go("/api/logout", {}, { "Content-Type": "text/plain" })).status, 415);
+  assert.equal((await b.go("/api/profile", { name: " " })).body.error, "bad_name"); assert.equal((await b.go("/api/profile", { name: "字".repeat(25) })).body.error, "bad_name");
+  await b.go("/api/profile", { name: "新名字", email: "evil@ex.com", points: 999 }); const me = await b.me();
+  assert.deepEqual([me.name, me.email, me.points], ["新名字", "a@ex.com", 0]);
+  assert.equal((await b.go("/api/signup", { name: "x", email: "a@b", key: key("a") })).body.error, "bad_email");
+  assert.equal((await b.go("/api/nope")).status, 404); assert.equal((await b.go("/api/me")).body.user.hash, undefined);
+});
+test("feedback is stored, emailed, limited, and only the owner can read it", async () => {
+  env.OWNER_EMAIL = "me@ex.com"; env.ADMIN_STEAM_ID = "76561198000000001"; const b = new Browser();
+  assert.equal((await b.go("/api/feedback", { topic: "bug", message: "<b>按钮坏了</b>", email: "p@ex.com" })).status, 200); await Promise.all(waits);
+  assert.equal(mails.at(-1).to[0], "me@ex.com"); assert.ok(!mails.at(-1).html.includes("<b>按钮")); assert.equal(mails.at(-1).reply_to, "p@ex.com");
+  await b.go("/api/feedback", { message: "spam spam", website: "x" });
+  for (let i = 0; i < 4; i++) await b.go("/api/feedback", { message: "hello there" });
+  assert.equal((await b.go("/api/feedback", { message: "hello there" })).status, 429);
+  assert.equal((await b.go("/api/inbox")).status, 401); const o = new Browser(); await o.steam(); const r = await o.go("/api/inbox"); assert.equal(r.body.messages.length, 5);
+  const c = new Browser("4.4.4.4"); await c.join("c@ex.com"); assert.equal((await c.go("/api/inbox")).status, 403);
+});
+test("deleting an account removes everything tied to it", async () => {
+  const b = new Browser(); await b.join("a@ex.com"); await b.steam("76561198000000001", { link: "?link=1" });
+  assert.equal((await b.go("/api/delete-account", {})).status, 400); assert.equal((await b.go("/api/delete-account", { confirm: true })).status, 200);
+  for (const t of ["users", "passwords", "identities", "sessions"]) assert.equal((await env.DB.prepare(`SELECT COUNT(*) n FROM ${t}`).first()).n, 0, t);
+});
+test("without an email service, sign-up still works and reset says so", async () => {
+  delete env.RESEND_API_KEY; const b = new Browser(); assert.deepEqual((await b.go("/api/signup", { name: "T", email: "a@ex.com", key: key("a") })).body, { ok: true }); assert.ok(await b.me());
+  assert.equal((await b.go("/api/reset", { email: "a@ex.com" })).body.error, "mail_off");
+});

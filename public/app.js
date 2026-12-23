@@ -1,0 +1,212 @@
+(function () {
+  "use strict";
+  var T = {
+    en: {
+      t_signup: "Create your account", s_signup: "Play demos, give feedback, collect points for games.",
+      t_login: "Welcome back", s_login: "Sign in to see your points and playtests.",
+      t_reset: "Reset your password", s_reset: "Enter your email and we'll send you a 6-digit code.",
+      t_code: "Check your email", s_code: "We sent a 6-digit code to {email}. It works for 10 minutes.",
+      t_feedback: "Talk to us", s_feedback: "Found a bug, have an idea, or want to list your game? Write it here.",
+      name: "Nickname", email: "Email", password: "Password", new_password: "New password", code: "6-digit code",
+      show: "Show", hide: "Hide", pw_hint: "At least 8 characters.",
+      do_signup: "Create account", do_login: "Sign in", do_code: "Send code", do_verify: "Confirm", do_reset: "Save new password",
+      busy: "One moment…", or: "or", steam: "Continue with Steam", google: "Continue with Google",
+      have: "Already have an account?", none: "New here?", forgot: "Forgot password?", back_login: "Back to sign in",
+      resend: "Send a new code", resend_in: "Send a new code in {n}s", resent: "New code sent.",
+      topic: "What is it about?", tp_general: "General", tp_bug: "Something is broken", tp_idea: "An idea", tp_developer: "I want to list my game",
+      message: "Your message", reply_to: "Email for a reply (optional)", do_send: "Send", sent: "Sent. Thank you, we read every message.",
+      signout: "Sign out", points: "Points", pts: "points", no_points: "No points yet. When a developer marks your feedback helpful, the points show up here.",
+      logins: "Ways to sign in", linked: "Linked", link: "Link", not_linked: "Not linked", steam_why: "Needed to check playtime and receive keys",
+      google_why: "Sign in with one click", email_pw: "Email and password", profile: "Profile", contact: "Contact email", login_email: "This is your sign-in email.",
+      save: "Save", saved: "Saved.", linked_ok: "Linked.", danger: "Delete account", danger_s: "Removes your profile, points and sign-in methods for good. This can't be undone.",
+      do_delete: "Delete my account", sure: "Delete your account and all your points for good?", yes_delete: "Yes, delete it", cancel: "Keep it",
+      inbox: "Messages from visitors", inbox_none: "No messages yet.", since: "Member since {d}",
+      f_privacy: "Privacy", f_feedback: "Feedback", home: "Home",
+      e_bad_name: "Nickname needs 1 to 24 characters.", e_bad_email: "That email doesn't look right.", e_short: "Password needs at least 8 characters.",
+      e_email_taken: "This email already has an account. Sign in instead.", e_wrong_login: "Email or password is wrong.",
+      e_wrong_code: "That code isn't right. Check the email and try again.", e_code_expired: "This code has expired. Send a new one.",
+      e_slow_down: "Too many tries. Wait a while, then try again.", e_mail_failed: "The email didn't go out. Try again in a minute.",
+      e_mail_off: "Password reset isn't open yet. Send us a message and we'll help.", e_bad_message: "Write at least 5 characters.",
+      e_cancelled: "Sign-in was cancelled.", e_expired: "That sign-in took too long. Try again.", e_steam_failed: "Steam didn't confirm the sign-in. Try again.",
+      e_google_failed: "Google didn't confirm the sign-in. Try again.", e_google_off: "Google sign-in isn't open yet.",
+      e_already_linked: "That account is already linked to another DemoSwap account.", e_signed_out: "You've been signed out. Sign in again.",
+      e_offline: "Can't reach DemoSwap. Check your connection and try again.", e_server: "Something broke on our side. Try again in a minute."
+    },
+    zh: {
+      t_signup: "创建账号", s_signup: "试玩、写反馈、攒积分换游戏。",
+      t_login: "欢迎回来", s_login: "登录后查看你的积分和试玩。",
+      t_reset: "重设密码", s_reset: "填上你的邮箱，我们发一个 6 位验证码给你。",
+      t_code: "去邮箱看一下", s_code: "我们给 {email} 发了一个 6 位验证码，10 分钟内有效。",
+      t_feedback: "跟我们说", s_feedback: "发现问题、有想法，或者想上架你的游戏，都写在这里。",
+      name: "昵称", email: "邮箱", password: "密码", new_password: "新密码", code: "6 位验证码",
+      show: "显示", hide: "隐藏", pw_hint: "至少 8 个字符。",
+      do_signup: "创建账号", do_login: "登录", do_code: "发送验证码", do_verify: "确认", do_reset: "保存新密码",
+      busy: "请稍等…", or: "或者", steam: "用 Steam 继续", google: "用 Google 继续",
+      have: "已经有账号了？", none: "还没有账号？", forgot: "忘记密码？", back_login: "回到登录",
+      resend: "重新发送验证码", resend_in: "{n} 秒后可以重新发送", resent: "新的验证码已发送。",
+      topic: "关于什么？", tp_general: "随便聊聊", tp_bug: "哪里坏了", tp_idea: "我有个想法", tp_developer: "我想上架我的游戏",
+      message: "你想说的话", reply_to: "你的邮箱，方便我们回复（可不填）", do_send: "发送", sent: "已发送，谢谢你，每一条我们都会看。",
+      signout: "退出登录", points: "积分", pts: "积分", no_points: "还没有积分。开发者把你的反馈标为有用以后，积分就会出现在这里。",
+      logins: "登录方式", linked: "已绑定", link: "绑定", not_linked: "未绑定", steam_why: "核实试玩时长、领取激活码要用到",
+      google_why: "以后一键登录", email_pw: "邮箱和密码", profile: "个人资料", contact: "联系邮箱", login_email: "这是你的登录邮箱。",
+      save: "保存", saved: "已保存。", linked_ok: "绑定成功。", danger: "删除账号", danger_s: "个人资料、积分和登录方式会永久删除，无法恢复。",
+      do_delete: "删除我的账号", sure: "确定永久删除账号和全部积分吗？", yes_delete: "确定删除", cancel: "先不删",
+      inbox: "访客留言", inbox_none: "还没有留言。", since: "{d} 加入",
+      f_privacy: "隐私说明", f_feedback: "反馈", home: "首页",
+      e_bad_name: "昵称需要 1 到 24 个字。", e_bad_email: "这个邮箱看起来不对。", e_short: "密码至少要 8 个字符。",
+      e_email_taken: "这个邮箱已经注册过了，直接登录吧。", e_wrong_login: "邮箱或密码不对。",
+      e_wrong_code: "验证码不对，看一下邮件再试一次。", e_code_expired: "验证码过期了，重新发送一个吧。",
+      e_slow_down: "试的次数太多了，过一会儿再来。", e_mail_failed: "邮件没发出去，一分钟后再试。",
+      e_mail_off: "找回密码还没开通，给我们留言，我们帮你处理。", e_bad_message: "至少写 5 个字。",
+      e_cancelled: "登录已取消。", e_expired: "登录等太久了，再试一次。", e_steam_failed: "Steam 没有确认这次登录，再试一次。",
+      e_google_failed: "Google 没有确认这次登录，再试一次。", e_google_off: "Google 登录还没开通。",
+      e_already_linked: "这个账号已经绑定了另一个 DemoSwap 账号。", e_signed_out: "你已经退出了，重新登录一下。",
+      e_offline: "连不上 DemoSwap，检查一下网络再试。", e_server: "我们这边出了点问题，一分钟后再试。"
+    }
+  };
+  var lang = "en", $ = function (id) { return document.getElementById(id); }, page = document.body.dataset.page;
+  try { lang = localStorage.getItem("ds_lang") || ""; } catch (e) { lang = ""; }
+  if (lang !== "zh" && lang !== "en") lang = /^zh/i.test(navigator.language || "") ? "zh" : "en";
+  var onLang = [];
+  function t(k, v) { var s = T[lang][k] || T.en[k] || k; for (var x in v || {}) s = s.replace("{" + x + "}", v[x]); return s; }
+  function paint() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll("[data-lang]").forEach(function (el) { el.hidden = el.dataset.lang !== lang; });
+    var h = document.querySelector("h1[data-t]"); document.title = (h ? h.textContent + " | " : "") + "DemoSwap";
+    $("lang").textContent = lang === "zh" ? "EN" : "中文";
+    onLang.forEach(function (f) { f(); });
+  }
+  $("lang").addEventListener("click", function () { lang = lang === "zh" ? "en" : "zh"; try { localStorage.setItem("ds_lang", lang); } catch (e) { } paint(); });
+
+  /* The password never leaves this page: only this stretched version does. */
+  async function stretch(email, password) {
+    var enc = new TextEncoder(), base = await crypto.subtle.importKey("raw", enc.encode(password.normalize("NFKC")), "PBKDF2", false, ["deriveBits"]);
+    var bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("trydemoswap.com:v1:" + email.trim().toLowerCase()), iterations: 600000 }, base, 256);
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(bits))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function api(path, data) {
+    var r, j;
+    try { r = await fetch(path, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}); } catch (e) { throw new Error("offline"); }
+    try { j = await r.json(); } catch (e) { throw new Error("server"); }
+    if (!r.ok) throw new Error(j.error || "server");
+    return j;
+  }
+  var said = null;
+  function say(code, good) { said = code ? [code, good] : null; var m = $("msg"); m.hidden = !code; if (!code) return; m.className = "msg" + (good ? " good" : ""); m.textContent = t(good ? code : T.en["e_" + code] ? "e_" + code : "e_server"); }
+  onLang.push(function () { if (said) say(said[0], said[1]); });
+  function bad(el, code) { el.setAttribute("aria-invalid", "true"); el.focus(); say(code); return false; }
+  function submit(form, run) {
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault(); var b = form.querySelector("[type=submit]"); if (b.disabled) return;
+      form.querySelectorAll("[aria-invalid]").forEach(function (x) { x.removeAttribute("aria-invalid"); }); say();
+      b.disabled = true; var k = b.dataset.t; b.textContent = t("busy");
+      try { await run(); } catch (err) { say(err.message); }
+      b.disabled = false; b.textContent = t(k);
+    });
+  }
+  var okEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); };
+  document.querySelectorAll(".pw button").forEach(function (b) {
+    b.addEventListener("click", function () { var i = b.parentNode.querySelector("input"), on = i.type === "password"; i.type = on ? "text" : "password"; b.dataset.t = on ? "hide" : "show"; b.textContent = t(b.dataset.t); });
+  });
+  function cooldown() {
+    var b = $("again"), n = 60; b.disabled = true;
+    (function step() { if (n <= 0) { b.disabled = false; b.textContent = t("resend"); return; } b.textContent = t("resend_in", { n: n--, }); setTimeout(step, 1000); })();
+  }
+  function codeStep(email) { $("step1").hidden = true; $("step2").hidden = false; onLang.push(function () { $("codeNote").textContent = t("s_code", { email: email }); }); paint(); $("code").focus(); cooldown(); }
+  var q = new URLSearchParams(location.search);
+
+  var pages = {
+    signup: function () {
+      var last;
+      submit($("form"), async function () {
+        var n = $("name"), m = $("email"), p = $("password");
+        if (!n.value.trim() || Array.from(n.value.trim()).length > 24) return bad(n, "bad_name");
+        if (!okEmail(m.value)) return bad(m, "bad_email");
+        if (p.value.length < 8) return bad(p, "short");
+        last = { name: n.value, email: m.value, key: await stretch(m.value, p.value), lang: lang };
+        var r = await api("/api/signup", last);
+        if (r.step === "code") codeStep(m.value.trim()); else location.href = "/account";
+      });
+      submit($("codeForm"), async function () { await api("/api/signup/verify", { email: last.email, code: $("code").value.replace(/\D/g, "") }); location.href = "/account"; });
+      $("again").addEventListener("click", async function () { try { await api("/api/signup", last); say("resent", true); cooldown(); } catch (e) { say(e.message); } });
+    },
+    login: function () {
+      submit($("form"), async function () {
+        var m = $("email"), p = $("password");
+        if (!okEmail(m.value)) return bad(m, "bad_email");
+        if (!p.value) return bad(p, "wrong_login");
+        await api("/api/login", { email: m.value, key: await stretch(m.value, p.value) }); location.href = "/account";
+      });
+    },
+    reset: function () {
+      var email;
+      async function send() { await api("/api/reset", { email: email, lang: lang }); }
+      submit($("form"), async function () { var m = $("email"); if (!okEmail(m.value)) return bad(m, "bad_email"); email = m.value.trim(); await send(); codeStep(email); });
+      submit($("codeForm"), async function () {
+        var p = $("password"); if (p.value.length < 8) return bad(p, "short");
+        await api("/api/reset/verify", { email: email, code: $("code").value.replace(/\D/g, ""), key: await stretch(email, p.value) }); location.href = "/account";
+      });
+      $("again").addEventListener("click", async function () { try { await send(); say("resent", true); cooldown(); } catch (e) { say(e.message); } });
+    },
+    feedback: function () {
+      if (["general", "bug", "idea", "developer"].indexOf(q.get("topic")) >= 0) $("topic").value = q.get("topic");
+      submit($("form"), async function () {
+        var b = $("message"), m = $("email");
+        if (b.value.trim().length < 5) return bad(b, "bad_message");
+        if (m.value.trim() && !okEmail(m.value)) return bad(m, "bad_email");
+        await api("/api/feedback", { topic: $("topic").value, message: b.value, email: m.value, website: $("website").value });
+        b.value = ""; say("sent", true); $("msg").scrollIntoView({ block: "center" });
+      });
+    },
+    account: function (me) {
+      if (!me.user) { location.replace("/login" + (q.get("error") ? "?error=" + encodeURIComponent(q.get("error")) : "")); return; }
+      var u = me.user, day = function (s) { return new Date(s * 1000).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" }); };
+      function li(title, note, right) { var l = document.createElement("li"), d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"); d.className = "t"; b.textContent = title; s.textContent = note; d.append(b, s); l.append(d); if (right) l.append(right); return l; }
+      function tag() { var s = document.createElement("span"); s.className = "ok"; s.textContent = t("linked"); return s; }
+      function linkTo(href) { var a = document.createElement("a"); a.className = "btn line small"; a.href = href; a.textContent = t("link"); return a; }
+      function draw() {
+        $("hello").textContent = u.name; $("since").textContent = t("since", { d: day(u.since) });
+        var f = $("face"); f.textContent = ""; if (u.avatar) { var i = new Image(); i.src = u.avatar; i.alt = ""; i.referrerPolicy = "no-referrer"; f.append(i); } else f.textContent = Array.from(u.name)[0].toUpperCase();
+        $("total").textContent = u.points; $("noPoints").hidden = u.history.length > 0;
+        $("history").replaceChildren.apply($("history"), u.history.map(function (h) { var s = document.createElement("span"); s.className = "ok"; s.textContent = (h.delta > 0 ? "+" : "") + h.delta; return li(h.reason, day(h.created_at), s); }));
+        var rows = [li("Steam", u.logins.steam || t("steam_why"), u.logins.steam ? tag() : linkTo("/auth/steam?link=1"))];
+        if (u.logins.google || me.google) rows.push(li("Google", u.logins.google ? "" : t("google_why"), u.logins.google ? tag() : linkTo("/auth/google?link=1")));
+        if (u.logins.email) rows.push(li(t("email_pw"), u.logins.email, tag()));
+        $("logins").replaceChildren.apply($("logins"), rows);
+        document.title = u.name + " | DemoSwap";
+      }
+      $("name").value = u.name; $("email").value = u.email || ""; if (u.logins.email) { $("email").readOnly = true; $("emailHint").hidden = false; }
+      onLang.push(draw); $("body").hidden = false;
+      submit($("form"), async function () {
+        var n = $("name"), m = $("email"); if (!n.value.trim() || Array.from(n.value.trim()).length > 24) return bad(n, "bad_name");
+        if (m.value.trim() && !okEmail(m.value)) return bad(m, "bad_email");
+        await api("/api/profile", { name: n.value, email: m.value }); u.name = n.value.trim(); draw(); say("saved", true); $("msg").scrollIntoView({ block: "center" });
+      });
+      $("signout").addEventListener("click", async function () { try { await api("/api/logout", {}); location.href = "/"; } catch (e) { say(e.message); } });
+      $("del").addEventListener("click", function () { $("ask").hidden = false; $("del").hidden = true; $("no").focus(); });
+      $("no").addEventListener("click", function () { $("ask").hidden = true; $("del").hidden = false; $("del").focus(); });
+      $("yes").addEventListener("click", async function () { try { await api("/api/delete-account", { confirm: true }); location.href = "/"; } catch (e) { say(e.message); } });
+      if (u.admin) api("/api/inbox").then(function (r) {
+        $("inbox").hidden = false; $("inboxNone").hidden = r.messages.length > 0;
+        onLang.push(function () { $("messages").replaceChildren.apply($("messages"), r.messages.map(function (m) { return li(t("tp_" + m.topic) + (m.name ? ", " + m.name : "") + (m.email ? ", " + m.email : ""), m.body + "\n" + day(m.created_at)); })); }); paint();
+      });
+      if (q.get("ok") === "linked") say("linked_ok", true);
+    }
+  };
+
+  (async function () {
+    paint();
+    if (q.get("error")) say(q.get("error"));
+    if (page === "privacy" || page === "404") return;
+    if (page !== "account") pages[page]({});
+    var me; try { me = await api("/api/me"); } catch (e) { me = { user: null }; if (page === "account") { say(e.message); return; } }
+    if ($("google")) $("google").hidden = !me.google;
+    if ($("forgot")) $("forgot").hidden = !me.mail;
+    if (me.user && (page === "login" || page === "signup")) { location.replace("/account"); return; }
+    if (me.user && page === "feedback" && !$("email").value) $("email").value = me.user.email || "";
+    if (page === "account") pages.account(me);
+    paint();
+    if (location.search && history.replaceState && page !== "feedback") history.replaceState(null, "", location.pathname);
+  })();
+})();

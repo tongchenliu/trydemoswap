@@ -1,0 +1,42 @@
+// Tables are created on first use, so a fresh deploy needs no extra step.
+const STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS users (
+     id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar TEXT, email TEXT,
+     email_verified INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`,
+  // One row per way of signing in with another service.
+  `CREATE TABLE IF NOT EXISTS identities (
+     provider TEXT NOT NULL, uid TEXT NOT NULL,
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     created_at INTEGER NOT NULL, PRIMARY KEY (provider, uid), UNIQUE (user_id, provider))`,
+  `CREATE TABLE IF NOT EXISTS passwords (
+     email TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+     salt TEXT NOT NULL, hash TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+     id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     expires_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id)`,
+  // Balance is always the sum of this list; nothing in the browser can set it.
+  `CREATE TABLE IF NOT EXISTS points (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     delta INTEGER NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS points_user ON points(user_id)`,
+  `CREATE TABLE IF NOT EXISTS messages (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+     topic TEXT NOT NULL, email TEXT, body TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+  // One live emailed code per address and purpose; `data` holds the waiting sign-up.
+  `CREATE TABLE IF NOT EXISTS codes (
+     email TEXT NOT NULL, purpose TEXT NOT NULL, hash TEXT NOT NULL, data TEXT,
+     tries INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, PRIMARY KEY (email, purpose))`,
+  `CREATE TABLE IF NOT EXISTS throttle (key TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS throttle_key ON throttle(key, at)`,
+];
+
+const done = new WeakMap();
+export function ready(db) {
+  if (!done.has(db)) {
+    const p = db.batch(STATEMENTS.map((s) => db.prepare(s)));
+    p.catch(() => done.delete(db));
+    done.set(db, p);
+  }
+  return done.get(db);
+}

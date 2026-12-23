@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to us | DemoSwap</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body data-page="feedback">
+<header class="bar"><a class="logo" href="/"><svg aria-hidden="true" height="30" viewBox="0 0 119.0 83.0"><path d="M17,11 L49.8,11.0 L58.20,22.33 L49.80,33.67 L58.20,45.00 L49.80,56.33 L58.20,67.67 L49.80,79.00 L17,79 A13,13 0 0 1 4,66 L4,52.5 A7.5,7.5 0 0 0 4,37.5 L4,24 A13,13 0 0 1 17,11 Z" fill="#F4B526"/><path d="M56.80,4.00 L102,4 A13,13 0 0 1 115,17 L115,30.5 A7.5,7.5 0 0 0 115,45.5 L115,59 A13,13 0 0 1 102,72 L56.80,72.00 L65.20,60.67 L56.80,49.33 L65.20,38.00 L56.80,26.67 L65.20,15.33 L56.80,4.00 Z" fill="#15213B"/><path d="M21.50,32.50 L43.50,45.00 L21.50,57.50 Z" fill="#15213B" stroke="#15213B" stroke-width="5" stroke-linejoin="round"/><g transform="rotate(-40 89 38.0)" fill="none" stroke="#F4B526" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="38.0" r="7.5"/><path d="M85.5,38.0 H106 M100,38.0 v6.5 M106,38.0 v5"/></g></svg>DemoSwap</a><button class="lang" id="lang" type="button">中文</button></header>
+<main>
+<div class="narrow">
+    <h1 data-t="t_feedback">Talk to us</h1><p class="sub" data-t="s_feedback">Found a bug, have an idea, or want to list your game? Write it here.</p>
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <form id="form" novalidate>
+      <div class="field"><label for="topic" data-t="topic">What is it about?</label><select id="topic"><option value="general" data-t="tp_general">General</option><option value="bug" data-t="tp_bug">Something is broken</option><option value="idea" data-t="tp_idea">An idea</option><option value="developer" data-t="tp_developer">I want to list my game</option></select></div>
+      <div class="field"><label for="message" data-t="message">Your message</label><textarea id="message" maxlength="4000"></textarea></div>
+      <div class="field"><label for="email" data-t="reply_to">Email for a reply (optional)</label><input id="email" type="email" autocomplete="email"></div>
+      <input id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
+      <button class="btn" type="submit" data-t="do_send">Send</button>
+    </form>
+  </div>
+</main>
+<footer><a href="/" data-t="home">Home</a> &nbsp; <a href="/feedback" data-t="f_feedback">Feedback</a> &nbsp; <a href="/privacy" data-t="f_privacy">Privacy</a></footer>
+<script src="/app.js"></script>
+</body>
+</html>
