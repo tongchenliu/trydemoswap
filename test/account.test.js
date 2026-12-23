@@ -11,7 +11,7 @@ beforeEach(async () => {
   mails = []; steamSays = "ns:x\nis_valid:true\n"; google = null;
   env = { DB: proxy.env.DB, RESEND_API_KEY: "test" };
   await worker.fetch(new Request(O + "/api/me"), env, ctx);
-  await env.DB.batch(["messages", "throttle", "codes", "users"].map((t) => env.DB.prepare("DELETE FROM " + t)));
+  await env.DB.batch(["messages", "throttle", "codes", "users", "settings"].map((t) => env.DB.prepare("DELETE FROM " + t)));
   globalThis.fetch = async (u, o) => {
     u = String(u);
     if (u.includes("api.resend.com")) { mails.push(JSON.parse(o.body)); return new Response("{}"); }
@@ -45,6 +45,7 @@ class Browser {
     return this.go(back.pathname + back.search);
   }
 }
+const own = (name) => env.DB.prepare("INSERT INTO owners(user_id) SELECT id FROM users WHERE name=?").bind(name).run();
 const lastCode = () => /\b\d{6}\b/.exec(mails.at(-1).text)[0];
 
 test("create account needs the emailed code, then signs in", async () => {
@@ -122,13 +123,13 @@ test("other sites can't post, and odd input is refused", async () => {
   assert.equal((await b.go("/api/nope")).status, 404); assert.equal((await b.go("/api/me")).body.user.hash, undefined);
 });
 test("feedback is stored, emailed, limited, and only the owner can read it", async () => {
-  env.OWNER_EMAIL = "me@ex.com"; env.ADMIN_STEAM_ID = "76561198000000001"; const b = new Browser();
+  env.OWNER_EMAIL = "me@ex.com"; const b = new Browser();
   assert.equal((await b.go("/api/feedback", { topic: "bug", message: "<b>按钮坏了</b>", email: "p@ex.com" })).status, 200); await Promise.all(waits);
   assert.equal(mails.at(-1).to[0], "me@ex.com"); assert.ok(!mails.at(-1).html.includes("<b>按钮")); assert.equal(mails.at(-1).reply_to, "p@ex.com");
   await b.go("/api/feedback", { message: "spam spam", website: "x" });
   for (let i = 0; i < 4; i++) await b.go("/api/feedback", { message: "hello there" });
   assert.equal((await b.go("/api/feedback", { message: "hello there" })).status, 429);
-  assert.equal((await b.go("/api/inbox")).status, 401); const o = new Browser(); await o.steam(); const r = await o.go("/api/inbox"); assert.equal(r.body.messages.length, 5);
+  assert.equal((await b.go("/api/inbox")).status, 401); const o = new Browser(); await o.steam(); await own("Steam player"); const r = await o.go("/api/inbox"); assert.equal(r.body.messages.length, 5);
   const c = new Browser("4.4.4.4"); await c.join("c@ex.com"); assert.equal((await c.go("/api/inbox")).status, 403);
 });
 test("deleting an account removes everything tied to it", async () => {
@@ -139,4 +140,28 @@ test("deleting an account removes everything tied to it", async () => {
 test("without an email service, sign-up still works and reset says so", async () => {
   delete env.RESEND_API_KEY; const b = new Browser(); assert.deepEqual((await b.go("/api/signup", { name: "T", email: "a@ex.com", key: key("a") })).body, { ok: true }); assert.ok(await b.me());
   assert.equal((await b.go("/api/reset", { email: "a@ex.com" })).body.error, "mail_off");
+});
+
+test("stats: owner only, totals only, owner left out, link can be replaced and turned off", async () => {
+  const o = new Browser("9.9.9.1"); await o.join("boss@ex.com", key("a"), "Boss"); await own("Boss"); await o.me();
+  const a = new Browser("9.9.9.2"), b = new Browser("9.9.9.3"); await a.join("a@ex.com", key("a"), "Ann"); await b.steam(); await a.me(); await b.me();
+  await a.steam("76561198000000002", { link: "?link=1" });
+  const ann = (await env.DB.prepare("SELECT id FROM users WHERE name='Ann'").first()).id, t = Math.floor(Date.now() / 1000);
+  await env.DB.batch([env.DB.prepare("INSERT INTO seen VALUES(?,'2020-01-01')").bind(ann), env.DB.prepare("INSERT INTO users(id,name,created_at) VALUES('old','Old',?)").bind(t - 60 * 86400), env.DB.prepare("INSERT INTO users(id,name,created_at) VALUES('mid','Mid',?)").bind(t - 12 * 86400)]);
+  await a.go("/api/feedback", { topic: "developer", message: "list my game" }); await o.go("/api/feedback", { message: "note to self" }); await Promise.all(waits);
+  const anon = new Browser("9.9.9.4");
+  assert.equal((await anon.go("/api/stats")).status, 401); assert.equal((await a.go("/api/stats")).status, 403);
+  assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": "" })).status, 404);
+  const s = (await o.go("/api/stats")).body;
+  assert.deepEqual([s.users, s.week, s.active, s.back, s.messages, s.developers], [4, 2, 2, 1, 1, 1]);
+  assert.deepEqual(s.logins, { email: 1, steam: 2, google: 0 }); assert.equal(s.days.length, 30); assert.equal(s.joined.reduce((x, y) => x + y), 3); assert.equal(s.joined[29], 2);
+  assert.equal(s.owner, true); assert.equal(s.share, null);
+  assert.equal((await a.go("/api/stats/share", { on: true })).status, 403); assert.equal((await anon.go("/api/stats/share", { on: true })).status, 401);
+  assert.equal((await o.go("/api/stats/share", { on: true }, { Origin: "https://evil.example" })).status, 403);
+  const k1 = (await o.go("/api/stats/share", { on: true })).body.share, seen = await anon.go("/api/stats", undefined, { "X-Stats-Key": k1 });
+  assert.equal(seen.status, 200); assert.equal(seen.body.users, 4); assert.ok(!("share" in seen.body) && !("owner" in seen.body));
+  assert.doesNotMatch(JSON.stringify(seen.body), /Ann|Boss|Mid|@|7656/);
+  const k2 = (await o.go("/api/stats/share", { on: true })).body.share;
+  assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": k1 })).body.error, "link_off"); assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": k2 })).status, 200);
+  await o.go("/api/stats/share", { on: false }); assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": k2 })).status, 404);
 });

@@ -20,4 +20,7 @@ Add these in Cloudflare under the Worker's Settings > Variables and Secrets. Nev
 | `OWNER_EMAIL` | Sends visitor feedback to this address (needs Resend) |
 | `STEAM_API_KEY` | Steam nicknames and pictures |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | "Continue with Google" |
-| `ADMIN_STEAM_ID` | The Steam account that can read feedback on its account page |
+
+## Site owner
+
+The accounts listed in the `owners` table can read visitor messages on their account page and open `/stats`. Add one with the account's id: `INSERT INTO owners(user_id) VALUES('...')`. Owners are not counted in the stats. From `/stats` an owner can create a link that shows only the totals.

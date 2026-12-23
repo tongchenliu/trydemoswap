@@ -27,6 +27,12 @@ const STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS codes (
      email TEXT NOT NULL, purpose TEXT NOT NULL, hash TEXT NOT NULL, data TEXT,
      tries INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, PRIMARY KEY (email, purpose))`,
+  // Who runs the site. Added by hand in the database; owners are left out of the stats.
+  `CREATE TABLE IF NOT EXISTS owners (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)`,
+  // One row per person per day they were here signed in.
+  `CREATE TABLE IF NOT EXISTS seen (
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, PRIMARY KEY (user_id, day))`,
+  `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS throttle (key TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS throttle_key ON throttle(key, at)`,
 ];

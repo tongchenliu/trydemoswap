@@ -76,3 +76,32 @@ textarea{min-height:150px;resize:vertical}
   .cols{grid-template-columns:1fr}
   main{padding-top:8px}
 }
+
+/* Stats page */
+.tight{margin-bottom:2px}
+.totals{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:end}
+.totals .big{font-size:88px;margin:0}
+.mini{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.mini li b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.mini li span{display:block;font-size:14px;line-height:1.35;color:var(--soft);margin-top:4px}
+.chart{position:relative;height:220px;margin:28px 0 0 34px}
+.grid,.bars{position:absolute;inset:0}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.gl span{position:absolute;right:100%;top:-10px;padding-right:10px;font-size:13px;line-height:20px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bars{display:flex}
+.slot{flex:1;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.slot i{display:block;width:calc(100% - 2px);max-width:24px;background:var(--mint);border-radius:4px 4px 0 0}
+.slot:hover i,.slot:focus-visible i{background:#0E5445}
+.none{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;background:var(--paper);padding:4px 14px;margin:0;color:var(--soft);font-size:15px;white-space:nowrap}
+.list li>.hint{margin:0}
+.tip{position:absolute;top:-22px;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.tip b{margin-right:8px;font-size:16px}
+.axis{display:flex;justify-content:space-between;margin:8px 0 14px 34px;font-size:13px;color:var(--soft)}
+summary{cursor:pointer;font-size:14px;color:var(--soft);width:max-content}
+table{border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 40px 5px 0;border-bottom:1px solid var(--line)}
+.num{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.linkrow{display:flex;gap:10px;max-width:720px;margin:0 0 14px}
+.linkrow input{min-width:0;text-overflow:ellipsis}
+.linkrow .btn{flex:none}
+@media (max-width:860px){.totals{grid-template-columns:1fr}.mini{grid-template-columns:1fr 1fr}.totals .big{font-size:68px}}

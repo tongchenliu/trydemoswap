@@ -91,11 +91,7 @@ async function mustUser(req, db) {
   if (!u) throw new Fail(401, "signed_out");
   return u;
 }
-const isAdmin = async (db, env, user) => {
-  if (!env.ADMIN_STEAM_ID) return false;
-  const r = await db.prepare("SELECT 1 FROM identities WHERE user_id=? AND provider='steam' AND uid=?").bind(user.id, String(env.ADMIN_STEAM_ID).trim()).first();
-  return !!r;
-};
+const isAdmin = async (db, user) => !!(await db.prepare("SELECT 1 FROM owners WHERE user_id=?").bind(user.id).first());
 async function profile(db, env, u) {
   const [ids, pw, pts, log] = await db.batch([
     db.prepare("SELECT provider, uid FROM identities WHERE user_id=?").bind(u.id),
@@ -108,7 +104,7 @@ async function profile(db, env, u) {
     name: u.name, avatar: u.avatar, email: u.email, since: u.created_at,
     points: pts.results[0].n, history: log.results,
     logins: { email: pw.results[0]?.email || null, steam: by.steam || null, google: !!by.google },
-    admin: await isAdmin(db, env, u),
+    admin: await isAdmin(db, u),
   };
 }
 
@@ -352,12 +348,56 @@ async function feedback(req, url, env, ctx) {
 }
 async function inbox(req, env) {
   const u = await mustUser(req, env.DB);
-  if (!(await isAdmin(env.DB, env, u))) throw new Fail(403, "not_admin");
+  if (!(await isAdmin(env.DB, u))) throw new Fail(403, "not_admin");
   const r = await env.DB.prepare("SELECT m.id, m.topic, m.email, m.body, m.created_at, u.name FROM messages m LEFT JOIN users u ON u.id=m.user_id ORDER BY m.id DESC LIMIT 100").all();
   return json({ messages: r.results });
 }
 
-const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/reset": reset, "/api/reset/verify": resetVerify, "/api/login": login, "/api/logout": logout, "/api/profile": saveProfile, "/api/delete-account": deleteAccount, "/api/feedback": feedback };
+/* ---------- stats: totals only, never names or emails ---------- */
+const dayOf = (s) => new Date(s * 1000).toLocaleDateString("sv-SE", { timeZone: "America/New_York" }); // 2026-12-23
+function lastDays(n) {
+  const end = Date.parse(dayOf(now()) + "T00:00:00Z") / 1000;
+  return Array.from({ length: n }, (_, i) => new Date((end - (n - 1 - i) * DAY) * 1000).toISOString().slice(0, 10));
+}
+const sawToday = (db, u) => db.prepare("INSERT OR IGNORE INTO seen(user_id,day) VALUES(?,?)").bind(u.id, dayOf(now())).run();
+const shareKey = async (db) => (await db.prepare("SELECT value FROM settings WHERE key='stats_key'").first())?.value || null;
+async function mustOwner(req, db) {
+  const u = await mustUser(req, db);
+  if (!(await isAdmin(db, u))) throw new Fail(403, "not_admin");
+}
+async function stats(req, env) {
+  const db = env.DB, given = req.headers.get("X-Stats-Key"), saved = await shareKey(db);
+  if (given === null) await mustOwner(req, db);
+  else if (!saved || !sameText(given, saved)) throw new Fail(404, "link_off");
+  const days = lastDays(30), other = "NOT IN (SELECT user_id FROM owners)";
+  const [users, hours, active, back, pw, ids, notes] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS n FROM users WHERE id ${other}`),
+    db.prepare(`SELECT created_at/3600 AS h, COUNT(*) AS n FROM users WHERE created_at>? AND id ${other} GROUP BY h`).bind(now() - 32 * DAY),
+    db.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM seen WHERE day>=? AND user_id ${other}`).bind(days[23]),
+    db.prepare(`SELECT COUNT(*) AS n FROM (SELECT user_id FROM seen WHERE user_id ${other} GROUP BY user_id HAVING COUNT(*)>1)`),
+    db.prepare(`SELECT COUNT(*) AS n FROM passwords WHERE user_id ${other}`),
+    db.prepare(`SELECT provider, COUNT(*) AS n FROM identities WHERE user_id ${other} GROUP BY provider`),
+    db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(topic='developer'),0) AS dev FROM messages WHERE user_id IS NULL OR user_id ${other}`),
+  ]);
+  const per = Object.fromEntries(days.map((d) => [d, 0]));
+  for (const r of hours.results) { const d = dayOf(r.h * 3600); if (d in per) per[d] += r.n; }
+  const by = Object.fromEntries(ids.results.map((r) => [r.provider, r.n])), joined = days.map((d) => per[d]);
+  return json({
+    users: users.results[0].n, week: joined.slice(-7).reduce((a, b) => a + b, 0), active: active.results[0].n, back: back.results[0].n,
+    messages: notes.results[0].n, developers: notes.results[0].dev, days, joined,
+    logins: { email: pw.results[0].n, steam: by.steam || 0, google: by.google || 0 }, at: now(),
+    ...(given === null && { owner: true, share: saved }),
+  });
+}
+async function shareStats(req, url, env) {
+  const d = await body(req, url); await mustOwner(req, env.DB);
+  const value = d.on === true ? random() : null; // a new link always replaces the old one
+  if (value) await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('stats_key',?)").bind(value).run();
+  else await env.DB.prepare("DELETE FROM settings WHERE key='stats_key'").run();
+  return json({ share: value });
+}
+
+const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/reset": reset, "/api/reset/verify": resetVerify, "/api/login": login, "/api/logout": logout, "/api/profile": saveProfile, "/api/delete-account": deleteAccount, "/api/feedback": feedback, "/api/stats/share": shareStats };
 
 export default {
   async fetch(req, env, ctx) {
@@ -367,7 +407,8 @@ export default {
       await ready(env.DB);
       if (req.method === "POST" && POST[path]) return await POST[path](req, url, env, ctx);
       if (req.method === "GET") {
-        if (path === "/api/me") { const u = await currentUser(req, env.DB); return json({ user: u && (await profile(env.DB, env, u)), google: googleOn(env), mail: mailOn(env) }); }
+        if (path === "/api/me") { const u = await currentUser(req, env.DB); if (u) ctx.waitUntil(sawToday(env.DB, u)); return json({ user: u && (await profile(env.DB, env, u)), google: googleOn(env), mail: mailOn(env) }); }
+        if (path === "/api/stats") return await stats(req, env);
         if (path === "/api/inbox") return await inbox(req, env);
         if (path === "/auth/steam") return steamStart(url);
         if (path === "/auth/google") return await googleStart(url, env);

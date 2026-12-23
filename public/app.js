@@ -30,6 +30,12 @@
       e_cancelled: "Sign-in was cancelled.", e_expired: "That sign-in took too long. Try again.", e_steam_failed: "Steam didn't confirm the sign-in. Try again.",
       e_google_failed: "Google didn't confirm the sign-in. Try again.", e_google_off: "Google sign-in isn't open yet.",
       e_already_linked: "That account is already linked to another DemoSwap account.", e_signed_out: "You've been signed out. Sign in again.",
+      t_stats: "DemoSwap in numbers", s_stats: "Counted live from our database. The owner's own account is left out.",
+      st_users: "people signed up", st_week: "{n} new in the last 7 days", st_active: "active in the last 7 days", st_back: "came back on another day", st_messages: "messages received", st_dev: "from developers who want to list a game",
+      st_new: "New sign-ups per day", st_new_s: "Last 30 days, New York time", st_none: "No sign-ups in the last 30 days yet.", st_table: "Show as a table", st_day: "Day", st_count: "Sign-ups",
+      st_how: "How people sign in", st_how_s: "One person can use more than one.", st_email: "Email", st_play: "Playtests and rewards", st_done: "Playtests finished", st_keys: "Games traded for points", st_soon: "Not open yet",
+      st_share: "Show it to someone", st_share_s: "Anyone with the link sees these totals, never names or emails. They can't open your account.", st_make: "Create a link", st_copy: "Copy link", st_copied: "Link copied.", st_stop: "Turn the link off", st_stopped: "The link no longer works.",
+      st_at: "Updated {d}", st_open: "See site stats", e_link_off: "This link has been turned off. Ask the person who sent it for a new one.", e_not_admin: "Only the site owner can open this page.",
       e_offline: "Can't reach DemoSwap. Check your connection and try again.", e_server: "Something broke on our side. Try again in a minute."
     },
     zh: {
@@ -61,6 +67,12 @@
       e_cancelled: "登录已取消。", e_expired: "登录等太久了，再试一次。", e_steam_failed: "Steam 没有确认这次登录，再试一次。",
       e_google_failed: "Google 没有确认这次登录，再试一次。", e_google_off: "Google 登录还没开通。",
       e_already_linked: "这个账号已经绑定了另一个 DemoSwap 账号。", e_signed_out: "你已经退出了，重新登录一下。",
+      t_stats: "DemoSwap 数据", s_stats: "直接从数据库里实时算出来的，不算站长自己的账号。",
+      st_users: "人注册", st_week: "最近 7 天新增 {n} 人", st_active: "人最近 7 天来过", st_back: "人不止来过一天", st_messages: "条留言", st_dev: "条来自想上架游戏的开发者",
+      st_new: "每天新增用户", st_new_s: "最近 30 天，按纽约时间", st_none: "最近 30 天还没有人注册。", st_table: "用表格看", st_day: "日期", st_count: "新增",
+      st_how: "大家怎么登录", st_how_s: "一个人可以用好几种方式。", st_email: "邮箱", st_play: "试玩和兑换", st_done: "完成的试玩", st_keys: "用积分换走的游戏", st_soon: "还没开放",
+      st_share: "给别人看", st_share_s: "拿到链接的人只能看到这些总数，看不到任何人的名字和邮箱，也进不了你的账号。", st_make: "生成链接", st_copy: "复制链接", st_copied: "链接已复制。", st_stop: "停用链接", st_stopped: "链接已经失效。",
+      st_at: "更新于 {d}", st_open: "看网站数据", e_link_off: "这个链接已经停用了，找发给你的人要一个新的。", e_not_admin: "只有站长能打开这个页面。",
       e_offline: "连不上 DemoSwap，检查一下网络再试。", e_server: "我们这边出了点问题，一分钟后再试。"
     }
   };
@@ -85,9 +97,9 @@
     var bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("trydemoswap.com:v1:" + email.trim().toLowerCase()), iterations: 600000 }, base, 256);
     return btoa(String.fromCharCode.apply(null, new Uint8Array(bits))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
-  async function api(path, data) {
+  async function api(path, data, headers) {
     var r, j;
-    try { r = await fetch(path, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}); } catch (e) { throw new Error("offline"); }
+    try { r = await fetch(path, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : { headers: headers || {} }); } catch (e) { throw new Error("offline"); }
     try { j = await r.json(); } catch (e) { throw new Error("server"); }
     if (!r.ok) throw new Error(j.error || "server");
     return j;
@@ -187,11 +199,45 @@
       $("del").addEventListener("click", function () { $("ask").hidden = false; $("del").hidden = true; $("no").focus(); });
       $("no").addEventListener("click", function () { $("ask").hidden = true; $("del").hidden = false; $("del").focus(); });
       $("yes").addEventListener("click", async function () { try { await api("/api/delete-account", { confirm: true }); location.href = "/"; } catch (e) { say(e.message); } });
+      if (u.admin) $("toStats").hidden = false;
       if (u.admin) api("/api/inbox").then(function (r) {
         $("inbox").hidden = false; $("inboxNone").hidden = r.messages.length > 0;
         onLang.push(function () { $("messages").replaceChildren.apply($("messages"), r.messages.map(function (m) { return li(t("tp_" + m.topic) + (m.name ? ", " + m.name : "") + (m.email ? ", " + m.email : ""), m.body + "\n" + day(m.created_at)); })); }); paint();
       });
       if (q.get("ok") === "linked") say("linked_ok", true);
+    },
+    stats: async function () {
+      var key = location.hash.slice(1), s, tip = $("tip");
+      try { s = await api("/api/stats", null, key ? { "X-Stats-Key": key } : {}); } catch (e) { if (e.message === "signed_out") location.replace("/login"); else say(e.message); return; }
+      var date = function (d) { return new Date(d + "T00:00:00Z").toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+      var num = function (n) { return n.toLocaleString("en-US"); };
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+      function row(name, value, soon) { var l = el("li"), d = el("div", "t"); d.append(el("b", "", name)); l.append(d, el("span", soon ? "hint" : "num", value)); return l; }
+      function link() { return location.origin + "/stats#" + s.share; }
+      function draw() {
+        $("users").textContent = num(s.users); $("week").textContent = t("st_week", { n: num(s.week) });
+        [["active", s.active], ["back", s.back], ["messages", s.messages], ["dev", s.developers]].forEach(function (x) { $("n_" + x[0]).textContent = num(x[1]); });
+        var most = Math.max.apply(null, s.joined), top = Math.max(4, Math.ceil(most / 4) * 4);
+        $("none").hidden = most > 0;
+        $("grid").replaceChildren.apply($("grid"), [1, .75, .5, .25, 0].map(function (f) { var g = el("div", "gl"); g.style.bottom = f * 100 + "%"; g.append(el("span", "", num(top * f))); return g; }));
+        $("bars").replaceChildren.apply($("bars"), s.joined.map(function (n, i) {
+          var c = el("div", "slot"), b = el("i"); b.style.height = n / top * 100 + "%"; c.append(b); c.tabIndex = n ? 0 : -1;
+          c.setAttribute("role", "img"); c.setAttribute("aria-label", date(s.days[i]) + ": " + n);
+          function on() { tip.replaceChildren(el("b", "", num(n)), el("span", "", date(s.days[i]))); tip.hidden = false; var p = (i + .5) / s.days.length; tip.style.left = p * 100 + "%"; tip.style.transform = "translateX(" + -p * 100 + "%)"; }
+          function off() { tip.hidden = true; }
+          c.addEventListener("pointerenter", on); c.addEventListener("pointerleave", off); c.addEventListener("focus", on); c.addEventListener("blur", off); return c;
+        }));
+        $("x0").textContent = date(s.days[0]); $("x1").textContent = date(s.days[15]); $("x2").textContent = date(s.days[29]);
+        $("rows").replaceChildren.apply($("rows"), s.days.map(function (d, i) { var r = el("tr"); r.append(el("td", "", date(d)), el("td", "", num(s.joined[i]))); return r; }).reverse());
+        $("how").replaceChildren(row(t("st_email"), num(s.logins.email)), row("Steam", num(s.logins.steam)), row("Google", num(s.logins.google)));
+        $("play").replaceChildren(row(t("st_done"), t("st_soon"), true), row(t("st_keys"), t("st_soon"), true));
+        $("at").textContent = t("st_at", { d: new Date(s.at * 1000).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { dateStyle: "medium", timeStyle: "short" }) });
+        $("share").hidden = !s.owner; $("off").hidden = !!s.share; $("on").hidden = !s.share; if (s.share) $("url").value = link();
+      }
+      onLang.push(draw); $("body").hidden = false; draw();
+      async function set(on) { try { s.share = (await api("/api/stats/share", { on: on })).share; draw(); say(on ? undefined : "st_stopped", true); } catch (e) { say(e.message); } }
+      $("make").addEventListener("click", function () { set(true); }); $("stop").addEventListener("click", function () { set(false); });
+      $("copy").addEventListener("click", async function () { $("url").select(); try { await navigator.clipboard.writeText(link()); } catch (e) { document.execCommand("copy"); } $("copy").textContent = t("st_copied"); setTimeout(function () { $("copy").textContent = t("st_copy"); }, 2500); });
     }
   };
 
@@ -199,6 +245,7 @@
     paint();
     if (q.get("error")) say(q.get("error"));
     if (page === "privacy" || page === "404") return;
+    if (page === "stats") { pages.stats(); return; }
     if (page !== "account") pages[page]({});
     var me; try { me = await api("/api/me"); } catch (e) { me = { user: null }; if (page === "account") { say(e.message); return; } }
     if ($("google")) $("google").hidden = !me.google;
