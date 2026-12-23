@@ -9,10 +9,10 @@ let proxy, env, mails, steamSays, google, realFetch = globalThis.fetch;
 before(async () => { proxy = await getPlatformProxy({ persist: false }); });
 after(async () => { globalThis.fetch = realFetch; await proxy.dispose(); });
 // Node can't pass a stream with a known length to the storage stand-in, so hand it the bytes.
-const store = { put: async (k, v) => proxy.env.GAMES.put(k, v instanceof ReadableStream ? await new Response(v).arrayBuffer() : v), get: (...a) => proxy.env.GAMES.get(...a), head: (k) => proxy.env.GAMES.head(k), list: (o) => proxy.env.GAMES.list(o), delete: (k) => proxy.env.GAMES.delete(k) };
+const store = { put: async (k, v) => proxy.env.GAMES.put(k, v instanceof ReadableStream ? await new Response(v).arrayBuffer() : v), get: (...a) => proxy.env.GAMES.get(...a), head: (k) => proxy.env.GAMES.head(k), createMultipartUpload: (k) => proxy.env.GAMES.createMultipartUpload(k), resumeMultipartUpload: (k, u) => { const m = proxy.env.GAMES.resumeMultipartUpload(k, u); return { uploadPart: async (n, v) => (await m).uploadPart(n, await new Response(v).arrayBuffer()), complete: async (p) => (await m).complete(p) }; }, list: (o) => proxy.env.GAMES.list(o), delete: (k) => proxy.env.GAMES.delete(k) };
 beforeEach(async () => {
   mails = []; steamSays = "ns:x\nis_valid:true\n"; google = null;
-  env = { DB: proxy.env.DB, RESEND_API_KEY: "test", GAMES: store, PLAY_ORIGIN: "https://play.trydemoswap.com" };
+  env = { DB: proxy.env.DB, RESEND_API_KEY: "test", GAMES: store, PLAY_ORIGIN: "https://*.trydemoswap.com" };
   await worker.fetch(new Request(O + "/api/me"), env, ctx);
   await env.DB.batch(["messages", "throttle", "codes", "users", "settings", "uploads"].map((t) => env.DB.prepare("DELETE FROM " + t)));
   globalThis.fetch = async (u, o) => {
@@ -181,23 +181,24 @@ async function ship(b, files, extra = {}) {
   for (const [p, d] of list) assert.equal((await put(b, `/api/games/${id}/file?b=${build}&p=${encodeURIComponent(p)}`, d)).status, 200, p);
   const r = await b.go(`/api/games/${id}/publish`, { build }); await Promise.all(waits); return { id, build, r };
 }
-const open = (path, h = {}, method = "GET") => play.fetch(new Request("https://play.trydemoswap.com" + path, { method, headers: { "Sec-Fetch-Dest": "iframe", ...h } }), { GAMES: env.GAMES, MAIN_ORIGIN: O });
+const open = (at, h = {}, method = "GET") => play.fetch(new Request(at, { method, headers: { "Sec-Fetch-Dest": "iframe", ...h } }), { GAMES: env.GAMES, MAIN_ORIGIN: O });
 const keys = async (prefix) => (await env.GAMES.list({ prefix })).objects.map((o) => o.key);
-const path = (g) => new URL(g.play).pathname;
+const from = (g, build, file) => `https://${build}-${g.id}.trydemoswap.com/${file}`;
 
 test("upload: publish, play, replace, delete", async () => {
   const b = new Browser("5.0.0.1"), anon = new Browser("5.0.0.2"); await b.steam(); await own("nobody");
   const one = await ship(b, { "index.html": "<h1>v1</h1>", "Build/game.wasm.br": "packed", "图片/猫.png": "png" });
   assert.equal(one.id, 1001); assert.equal(one.r.status, 200);
   const g = (await anon.go("/api/games/1001")).body; assert.equal(g.title, "Paper Fox"); assert.equal(g.mine, false); assert.ok(!JSON.stringify(g).includes("7656"));
-  const page = await open(path(g)); assert.equal(await page.text(), "<h1>v1</h1>"); assert.match(page.headers.get("Content-Security-Policy"), /connect-src 'self' data: blob:;.*form-action 'none'; frame-ancestors https:\/\/trydemoswap\.com$/);
-  const w = await open(`/1001/${one.build}/Build/game.wasm.br`); assert.equal(w.headers.get("Content-Encoding"), "br"); assert.equal(w.headers.get("Content-Type"), "application/wasm"); await w.body.cancel();
-  assert.equal((await open(`/1001/${one.build}/${encodeURIComponent("图片/猫.png")}`)).status, 200);
-  const part = await open(path(g), { Range: "bytes=1-2" }); assert.equal(part.status, 206); assert.equal(part.headers.get("Content-Range"), "bytes 1-2/11"); assert.equal(await part.text(), "h1");
-  const alone = await open(path(g), { "Sec-Fetch-Dest": "document" }); assert.equal(alone.status, 302); assert.equal(alone.headers.get("Location"), O + "/g/1001");
-  assert.equal((await open(path(g), { "Service-Worker": "script" })).status, 403); assert.equal((await open(path(g), {}, "POST")).status, 405);
+  const page = await open(g.play); assert.equal(await page.text(), "<h1>v1</h1>"); assert.match(page.headers.get("Content-Security-Policy"), /connect-src 'self' data: blob:;.*form-action 'none'; frame-ancestors https:\/\/trydemoswap\.com$/);
+  const w = await open(from(g, one.build, "Build/game.wasm.br")); assert.equal(w.headers.get("Content-Encoding"), "br"); assert.equal(w.headers.get("Content-Type"), "application/wasm"); await w.body.cancel();
+  assert.equal((await open(from(g, one.build, encodeURIComponent("图片/猫.png")))).status, 200);
+  assert.match(g.play, /^https:\/\/s[0-9a-f]{20}-1001\.trydemoswap\.com\/$/); assert.equal((await open(g.play.replace("-1001.", "-1002."))).status, 404); assert.equal((await open("https://www.trydemoswap.com/index.html")).status, 404);
+  const part = await open(g.play, { Range: "bytes=1-2" }); assert.equal(part.status, 206); assert.equal(part.headers.get("Content-Range"), "bytes 1-2/11"); assert.equal(await part.text(), "h1");
+  const alone = await open(g.play, { "Sec-Fetch-Dest": "document" }); assert.equal(alone.status, 302); assert.equal(alone.headers.get("Location"), O + "/g/1001");
+  assert.equal((await open(g.play, { "Service-Worker": "script" })).status, 403); assert.equal((await open(g.play, {}, "POST")).status, 405);
   const two = await ship(b, { "index.html": "<h1>v2</h1>" }, { id: 1001 });
-  assert.notEqual(two.build, one.build); assert.deepEqual(await keys("g/1001/"), [`g/1001/${two.build}/index.html`]); assert.equal((await open(path(g))).status, 404, "old version is gone");
+  assert.notEqual(two.build, one.build); assert.deepEqual(await keys("g/1001/"), [`g/1001/${two.build}/index.html`]); assert.equal((await open(g.play)).status, 404, "old version is gone");
   assert.equal((await b.go("/api/games/1001/delete", {})).status, 400); assert.equal((await b.go("/api/games/1001/delete", { confirm: true })).status, 200);
   assert.deepEqual(await keys("g/1001/"), []); assert.equal((await anon.go("/api/games/1001")).status, 404); assert.equal((await b.go("/api/games", card)).body.id, 1002, "numbers are never reused");
   await b.go("/api/games/1002/delete", { confirm: true });
@@ -222,7 +223,11 @@ test("upload: bad files, sizes and unverified accounts are refused", async () =>
   assert.equal((await begin({ files: 1001 })).body.error, "too_many_files"); assert.equal((await begin({ bytes: 301 * 1048576 })).body.error, "too_big"); assert.equal((await begin({ bytes: "x" })).status, 400);
   const { build } = (await begin()).body, up = (p, d = "x", h) => put(e, `/api/games/${id}/file?b=${build}&p=${encodeURIComponent(p)}`, d, h);
   for (const p of ["../x.js", "a/../../x", "/etc", "a//b", "a\\b", "setup.EXE", "x.apk", "", "a\nb", "x".repeat(241)]) assert.equal((await up(p)).body.error, "bad_file", p);
-  assert.equal((await up("big.bin", "x", { "Content-Length": String(96 * 1048576) })).status, 413);
+  assert.equal((await up("big.bin", "x", { "Content-Length": String(61 * 1048576) })).status, 413);
+  const join = (d) => e.go(`/api/games/${id}/big`, { build, path: "data/big.bin", ...d }), u = (await join()).body.upload, five = new Uint8Array(5 * 1048576).fill(7), tags = [];
+  for (const [n, d] of [[1, five], [2, "tail"]]) tags.push((await put(e, `/api/games/${id}/file?b=${build}&p=data/big.bin&u=${encodeURIComponent(u)}&n=${n}`, d)).body.etag);
+  assert.equal((await put(e, `/api/games/${id}/file?b=${build}&p=data/big.bin&u=nope&n=1`, "x")).status, 409); assert.equal((await put(e, `/api/games/${id}/file?b=${build}&p=data/big.bin&u=${encodeURIComponent(u)}&n=99`, "x")).status, 413);
+  assert.equal((await join({ upload: u, parts: ["bad"] })).status, 409); assert.equal((await join({ upload: u, parts: tags })).status, 200); assert.equal((await env.GAMES.head(`g/${id}/${build}/data/big.bin`)).size, 5 * 1048576 + 4); assert.equal((await join({ path: "../x" })).body.error, "bad_file"); assert.equal((await new Browser("5.0.2.9").go(`/api/games/${id}/big`, { build, path: "a" })).status, 401);
   await up("main.js"); assert.equal((await e.go(`/api/games/${id}/publish`, { build })).body.error, "no_index");
   await env.DB.prepare("INSERT INTO uploads(build,game_id,bytes,live,created_at) VALUES('huge',1,?,1,?)").bind(8999 * 1048576, Math.floor(Date.now() / 1000)).run();
   assert.equal((await up("b.bin", new Uint8Array(1048577))).status, 409, "the site-wide limit holds"); assert.equal((await begin({ bytes: 2 * 1048576 })).body.error, "site_full");
@@ -240,7 +245,7 @@ test("plays are counted once a day, reports reach the owner, takedown removes th
   assert.equal((await b.go("/api/my-games")).body.games[0].plays, 2); const s = (await o.go("/api/stats")).body; assert.deepEqual([s.games, s.plays], [1, 1]);
   assert.equal((await p.go(go + "/report", { reason: "stolen", note: "mine" })).status, 200); assert.equal((await p.go("/api/reports")).status, 401); assert.equal((await b.go("/api/reports")).status, 403);
   assert.equal((await o.go("/api/reports")).body.reports[0].reason, "stolen");
-  const at = path((await p.go(go)).body); const f = await open(at); assert.equal(f.headers.get("Cross-Origin-Embedder-Policy"), "require-corp"); await f.body.cancel();
+  const at = (await p.go(go)).body.play; assert.match(at, /\/\/t/); const f = await open(at); assert.equal(f.headers.get("Cross-Origin-Embedder-Policy"), "require-corp"); await f.body.cancel();
   await o.go(go + "/takedown", { on: true }); assert.equal((await p.go(go)).status, 404); assert.equal((await open(at)).status, 404); assert.equal((await b.go(go + "/start", { files: 1, bytes: 1 })).body.error, "removed");
   await o.go(go + "/takedown", { on: false }); assert.equal((await b.go(go + "/start", { files: 1, bytes: 1 })).status, 200); await b.go(go + "/delete", { confirm: true });
 });

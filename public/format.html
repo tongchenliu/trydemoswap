@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload format | DemoSwap</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body data-page="format">
+<header class="bar"><a class="logo" href="/"><svg aria-hidden="true" height="30" viewBox="0 0 119.0 83.0"><path d="M17,11 L49.8,11.0 L58.20,22.33 L49.80,33.67 L58.20,45.00 L49.80,56.33 L58.20,67.67 L49.80,79.00 L17,79 A13,13 0 0 1 4,66 L4,52.5 A7.5,7.5 0 0 0 4,37.5 L4,24 A13,13 0 0 1 17,11 Z" fill="#F4B526"/><path d="M56.80,4.00 L102,4 A13,13 0 0 1 115,17 L115,30.5 A7.5,7.5 0 0 0 115,45.5 L115,59 A13,13 0 0 1 102,72 L56.80,72.00 L65.20,60.67 L56.80,49.33 L65.20,38.00 L56.80,26.67 L65.20,15.33 L56.80,4.00 Z" fill="#15213B"/><path d="M21.50,32.50 L43.50,45.00 L21.50,57.50 Z" fill="#15213B" stroke="#15213B" stroke-width="5" stroke-linejoin="round"/><g transform="rotate(-40 89 38.0)" fill="none" stroke="#F4B526" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="38.0" r="7.5"/><path d="M85.5,38.0 H106 M100,38.0 v6.5 M106,38.0 v5"/></g></svg>DemoSwap</a><button class="lang" id="lang" type="button">中文</button></header>
+<main class="fmt">
+  <div data-lang="en"><h1>Upload format</h1><p class="sub">One .zip with your game's web build inside, starting from <code>index.html</code>. It's the same kind of zip that itch.io takes, so if you've uploaded there, you can usually use it as it is.</p>
+    <h2>What the zip looks like</h2><div class="tree"><b>my-game.zip</b><code>index.html</code><span>Required. This is what players open.</span><code>Build/</code><span>Whatever your engine made. Leave it as it is.</span><code>images, sounds…</code><span>Everything the game needs.</span></div><p>A folder around it all is fine too. If there's only one .html file with another name, we use that one.</p>
+    <h2>Rules</h2><table><tbody>
+      <tr><th>File</th><td>.zip, or a single .html file. Not .rar or .7z.</td></tr>
+      <tr><th>Size</th><td>Up to 300 MB unpacked. Try to keep it under 50 MB, because players wait for it to load.</td></tr>
+      <tr><th>Files</th><td>Up to 1,000.</td></tr>
+      <tr><th>Names</th><td>Upper and lower case must match your code exactly. <code>Hero.png</code> and <code>hero.png</code> are different files here, even if they work on your Windows PC.</td></tr>
+      <tr><th>Compressed files</th><td><code>.gz</code>, <code>.br</code> and <code>.unityweb</code> work as they are.</td></tr>
+      <tr><th>Internet</th><td>The game can't reach other sites or its own server. Common library addresses are allowed: jsDelivr, cdnjs, unpkg, jQuery and Google Fonts.</td></tr>
+      <tr><th>Cover</th><td>JPG or PNG, wide 16:9, best at 1280 × 720 or larger. Up to 4 screenshots.</td></tr></tbody></table>
+    <h2>How to export</h2><dl>
+      <dt>Unity</dt><dd>File, Build Profiles, choose Web, Build. Zip the folder it makes, with <code>index.html</code>, <code>Build</code> and <code>TemplateData</code>. Any compression setting works. HDRP projects can't run on the web, so use URP or the built-in pipeline.</dd>
+      <dt>Godot 4</dt><dd>Use the Compatibility renderer. Project, Export, Add, Web. Name the file <code>index.html</code>, then zip everything it makes. Leave Thread Support off unless you need it. C# projects can't be exported to the web in an official release yet.</dd>
+      <dt>Unreal</dt><dd>Web export starts with 5.9 and is still an experiment. It needs a C++ project and doesn't support Nanite. Tick "Needs threads" when you upload.</dd>
+      <dt>GameMaker, Construct, RPG Maker MV and MZ</dt><dd>Export for HTML5 or web browsers, then zip the result.</dd>
+      <dt>Phaser, three.js and other JavaScript</dt><dd>Run your build, usually <code>npm run build</code>, and zip what's inside <code>dist</code>. Don't zip the whole project.</dd></dl>
+    <h2>What we check for you</h2><p>When you choose the zip, we look for wrong upper and lower case, missing files, addresses on other sites and a slow first load. When you play your own game here, a test report under it lists every error, and only you can see it.</p>
+    <h2>Updating your game</h2><p>Open it from your account, press Edit and choose a new zip. The number, link and play count stay the same. Players' saves start again.</p>
+    <h2>Not accepted for now</h2><p>Windows, Mac and phone versions, source projects, and online games that need their own server.</p>
+    <p style="margin-top:32px"><a class="btn" style="display:inline-flex;width:auto" href="/upload">Upload a game</a></p></div>
+  <div data-lang="zh" hidden><h1>上传格式</h1><p class="sub">一个 .zip 压缩包，里面是引擎导出的网页版，从 <code>index.html</code> 开始。和 itch.io 收的是同一种，在那边传过的，一般可以直接拿来用。</p>
+    <h2>压缩包长这样</h2><div class="tree"><b>我的游戏.zip</b><code>index.html</code><span>必须有，玩家打开的就是它</span><code>Build/</code><span>引擎生成的文件，原样放着</span><code>图片、声音……</code><span>游戏用到的都放进来</span></div><p>外面多套一层文件夹也没关系。如果只有一个 .html，名字不叫 index 也行，我们会自动认出来。</p>
+    <h2>规则</h2><table><tbody>
+      <tr><th>文件</th><td>.zip，或者单独一个 .html。不收 .rar 和 .7z。</td></tr>
+      <tr><th>大小</th><td>解压后最多 300 MB。最好控制在 50 MB 以内，因为玩家要等它加载。</td></tr>
+      <tr><th>文件数量</th><td>最多 1000 个。</td></tr>
+      <tr><th>文件名</th><td>大小写要和代码里写的一模一样。<code>Hero.png</code> 和 <code>hero.png</code> 在这里是两个文件，哪怕在你的 Windows 电脑上没问题。</td></tr>
+      <tr><th>压缩过的文件</th><td><code>.gz</code>、<code>.br</code>、<code>.unityweb</code> 都能直接用。</td></tr>
+      <tr><th>联网</th><td>游戏连不了别的网站，也连不了自己的服务器。常用的公共库地址可以用：jsDelivr、cdnjs、unpkg、jQuery、Google Fonts。</td></tr>
+      <tr><th>封面</th><td>JPG 或 PNG，16:9 的横图，最好 1280 × 720 以上。截图最多 4 张。</td></tr></tbody></table>
+    <h2>怎么导出</h2><dl>
+      <dt>Unity</dt><dd>File，Build Profiles，选 Web，点 Build。把生成的文件夹压缩成 zip，里面有 <code>index.html</code>、<code>Build</code>、<code>TemplateData</code>。压缩方式选哪个都行。HDRP 项目不能导出网页版，要用 URP 或内置渲染管线。</dd>
+      <dt>Godot 4</dt><dd>渲染器用 Compatibility（兼容）。项目，导出，添加，Web。文件名填 <code>index.html</code>，把导出的所有文件一起压缩。Thread Support（线程支持）用不到就别开。C# 项目目前还没有正式版能导出网页。</dd>
+      <dt>虚幻引擎</dt><dd>5.9 才开始能导出网页版，还在实验阶段。要用 C++ 项目，不支持 Nanite。上传时勾上"需要多线程"。</dd>
+      <dt>GameMaker、Construct、RPG Maker MV 和 MZ</dt><dd>导出时选 HTML5 或网页浏览器，再把结果压缩成 zip。</dd>
+      <dt>Phaser、three.js 和其他 JavaScript 游戏</dt><dd>先打包，一般是 <code>npm run build</code>，再把 <code>dist</code> 里面的东西压缩成 zip。别把整个工程压进去。</dd></dl>
+    <h2>我们会帮你检查</h2><p>选好压缩包，我们会先看大小写对不对、有没有缺文件、有没有用到别的网站、第一次加载会不会太慢。你在这里玩自己的游戏时，下面还有一份试运行报告，把出错的地方都列出来，只有你能看到。</p>
+    <h2>更新游戏</h2><p>在账户页点"修改"，选一个新的压缩包就行。编号、链接和被打开的次数都不变，玩家的存档会重新开始。</p>
+    <h2>暂时不收</h2><p>Windows、Mac 和手机版，工程源文件，还有需要自己服务器的联机游戏。</p>
+    <p style="margin-top:32px"><a class="btn" style="display:inline-flex;width:auto" href="/upload">上传游戏</a></p></div>
+</main>
+<footer><a href="/" data-t="home">Home</a> &nbsp; <a href="/feedback" data-t="f_feedback">Feedback</a> &nbsp; <a href="/privacy" data-t="f_privacy">Privacy</a></footer>
+<script src="/app.js"></script>
+</body>
+</html>

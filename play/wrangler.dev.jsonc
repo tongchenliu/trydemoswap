@@ -1,0 +1,11 @@
+// For running on your own computer only. With a route set, wrangler dev replaces the address and games are not found.
+{
+  "name": "trydemoswap-play",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": { "MAIN_ORIGIN": "http://localhost:8799" },
+  "r2_buckets": [{ "binding": "GAMES", "bucket_name": "trydemoswap-games" }],
+  "observability": { "enabled": true }
+}

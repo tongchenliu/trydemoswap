@@ -4,7 +4,7 @@ import { Fail, DAY, now, json, body, checkOrigin, str, ipOf, tooMany, hit, curre
 import { random, sha256 } from "./crypto.js";
 
 const MB = 1048576;
-export const LIMITS = { games: 5, files: 1000, file: 95 * MB, build: 300 * MB, image: 1.5 * MB, all: 9000 * MB }; // storage is free up to 10 GB
+export const LIMITS = { games: 5, files: 1000, piece: 60 * MB, build: 300 * MB, image: 1.5 * MB, all: 9000 * MB }; // storage is free up to 10 GB
 export const TAGS = ["horror", "puzzle", "action", "shooter", "platformer", "adventure", "rpg", "strategy", "sim", "racing", "casual", "story", "single", "multi", "cartoon", "pixel", "realistic"];
 const REASONS = ["stolen", "unsafe", "adult", "broken", "other"];
 const BLOCKED = /\.(exe|msi|dll|com|scr|bat|cmd|ps1|vbs|lnk|reg|jar|apk|aab|ipa|dmg|pkg|app|deb|rpm|sh|iso|hta)$/i;
@@ -24,6 +24,7 @@ export function goodPath(p) {
   return typeof p === "string" && p.length > 0 && p.length <= 240 && !/[\\\p{Cc}]/u.test(p) && !BLOCKED.test(p) && p.split("/").every((s) => s && s !== "." && s !== "..");
 }
 
+const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const verified = async (db, u) => !!u.email_verified || !!(await db.prepare("SELECT 1 FROM identities WHERE user_id=?").bind(u.id).first());
 const load = (db, id) => db.prepare("SELECT g.*, u.name AS dev FROM games g JOIN users u ON u.id=g.user_id WHERE g.id=?").bind(id).first();
 async function mine(req, env, id) {
@@ -53,10 +54,12 @@ export async function removeAll(env, userId) {
   for (const g of r.results) await wipeGame(env, g.id);
 }
 
+// Every copy of a game gets an address of its own, so "/file" paths work and games can't read each other's saves.
+const playOrigin = (env, g) => env.PLAY_ORIGIN.replace("*", `${g.build}-${g.id}`);
 const view = (env, g) => ({
   id: g.id, title: g.title, tagline: g.tagline, about: g.about, controls: g.controls, tags: g.tags.split(","), phone: !!g.phone, visibility: g.visibility,
   cover: g.cover && `/img/${g.id}/${g.cover}`, shots: JSON.parse(g.shots).filter(Boolean).map((s) => `/img/${g.id}/${s}`),
-  play: g.build && !g.removed && env.PLAY_ORIGIN ? `${env.PLAY_ORIGIN}/${g.id}/${g.build}/index.html` : null, size: g.bytes, dev: g.dev, updated: g.updated_at, removed: !!g.removed,
+  play: g.build && !g.removed && env.PLAY_ORIGIN ? playOrigin(env, g) + "/" : null, size: g.bytes, dev: g.dev, updated: g.updated_at, removed: !!g.removed,
 });
 async function visible(req, env, g) {
   if (!g) return null;
@@ -94,19 +97,32 @@ async function start(req, url, env, id) {
   const old = await db.prepare("SELECT build, game_id FROM uploads WHERE live=0 AND (game_id=? OR created_at<?) LIMIT 4").bind(id, now() - DAY).all();
   for (const o of old.results) await wipeBuild(env, o.game_id, o.build);
   if ((await db.prepare("SELECT COALESCE(SUM(bytes),0) AS n FROM uploads").first()).n + d.bytes > LIMITS.all) throw new Fail(507, "site_full");
-  const build = (d.threads === true ? "t" : "s") + random(12);
+  const build = (d.threads === true ? "t" : "s") + hex(10);
   await db.prepare("INSERT INTO uploads(build,game_id,created_at) VALUES(?,?,?)").bind(build, id, now()).run();
   return json({ build });
 }
+// One file, or one piece of a big file (u = upload id, n = piece number).
 async function file(req, url, env, id) {
   checkOrigin(req, url); await mine(req, env, id);
-  const build = url.searchParams.get("b") || "", path = url.searchParams.get("p"), size = Number(req.headers.get("Content-Length") ?? NaN);
+  const q = url.searchParams, build = q.get("b") || "", path = q.get("p"), big = q.get("u"), n = Number(q.get("n")), size = Number(req.headers.get("Content-Length") ?? NaN);
   if (!goodPath(path)) throw new Fail(400, "bad_file");
-  if (!Number.isInteger(size) || size < 0 || size > LIMITS.file) throw new Fail(413, "file_too_big");
+  if (!Number.isInteger(size) || size < (big ? 1 : 0) || size > LIMITS.piece || (big && !(Number.isInteger(n) && n >= 1 && n <= 20))) throw new Fail(413, "too_big");
   const r = await env.DB.prepare(`UPDATE uploads SET files=files+1, bytes=bytes+?1 WHERE build=?2 AND game_id=?3 AND live=0 AND files<?4 AND bytes+?1<=?5
     AND (SELECT SUM(bytes) FROM uploads)+?1<=?6`).bind(size, build, id, LIMITS.files + 50, LIMITS.build + 20 * MB, LIMITS.all).run();
   if (!r.meta.changes) throw new Fail(409, "upload_closed");
-  await env.GAMES.put(`g/${id}/${build}/${path}`, size ? req.body : new Uint8Array(0));
+  const key = `g/${id}/${build}/${path}`;
+  if (!big) { await env.GAMES.put(key, size ? req.body : new Uint8Array(0)); return json({ ok: true }); }
+  try { return json({ etag: (await env.GAMES.resumeMultipartUpload(key, big).uploadPart(n, req.body)).etag }); } catch { throw new Fail(409, "upload_closed"); }
+}
+// Big files travel in pieces: open, send the pieces to /file, then join them.
+async function big(req, url, env, id) {
+  const d = await body(req, url); await mine(req, env, id);
+  if (!goodPath(d.path)) throw new Fail(400, "bad_file");
+  if (!(await env.DB.prepare("SELECT 1 FROM uploads WHERE build=? AND game_id=? AND live=0").bind(str(d.build), id).first())) throw new Fail(409, "upload_closed");
+  const key = `g/${id}/${d.build}/${d.path}`;
+  if (!d.upload) return json({ upload: (await env.GAMES.createMultipartUpload(key)).uploadId });
+  if (!Array.isArray(d.parts) || d.parts.length > 20) throw new Fail(400, "bad_file");
+  try { await env.GAMES.resumeMultipartUpload(key, str(d.upload)).complete(d.parts.map((e, i) => ({ partNumber: i + 1, etag: str(e) }))); } catch { throw new Fail(409, "upload_closed"); }
   return json({ ok: true });
 }
 async function publish(req, url, env, id, ctx) {
@@ -204,7 +220,7 @@ export async function games(req, url, env, ctx) {
   if (m === "PUT" && act === "file") return file(req, url, env, id);
   if (m === "PUT" && act === "image") return picture(req, url, env, id);
   if (m !== "POST") return null;
-  const go = { "": edit, start, publish, delete: remove, play: played, report, takedown }[act];
+  const go = { "": edit, start, big, publish, delete: remove, play: played, report, takedown }[act];
   return go ? go(req, url, env, id, ctx) : null;
 }
 
@@ -218,7 +234,7 @@ export async function image(req, url, env) {
 export async function gamePage(req, url, env) {
   const m = /^\/g\/(\d{1,9})\/?$/.exec(url.pathname), g = m && (await load(env.DB, Number(m[1]))), ok = await visible(req, env, g);
   if (!ok) { const r = await env.ASSETS.fetch(new Request(url.origin + "/404")); return new Response(r.body, { status: 404, headers: r.headers }); }
-  const page = await env.ASSETS.fetch(new Request(url.origin + "/game")), h = new Headers(page.headers), play = env.PLAY_ORIGIN || "'none'";
+  const page = await env.ASSETS.fetch(new Request(url.origin + "/game")), h = new Headers(page.headers), play = g.build && env.PLAY_ORIGIN ? playOrigin(env, g) : "'none'";
   h.set("Content-Security-Policy", `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; frame-src ${play}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);
   h.set("Cache-Control", "no-cache"); h.delete("ETag");
   // Games built with threads (some Unreal, Unity and Godot exports) need an isolated page.

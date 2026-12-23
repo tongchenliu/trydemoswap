@@ -16,7 +16,7 @@
   "keep_vars": true,
   "d1_databases": [{ "binding": "DB", "database_name": "trydemoswap-db", "database_id": "fd30d1ef-ca29-47e1-a961-f1c01917624c" }],
   // Uploaded games. play/ serves them on their own address, away from accounts.
-  "vars": { "PLAY_ORIGIN": "https://play.trydemoswap.com" },
+  "vars": { "PLAY_ORIGIN": "https://*.trydemoswap.com" },
   "r2_buckets": [{ "binding": "GAMES", "bucket_name": "trydemoswap-games" }],
   "observability": { "enabled": true }
 }
