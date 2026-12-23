@@ -9,7 +9,11 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*", "/auth/*"]
   },
-  // No database_id: Cloudflare creates the database on the first deploy.
-  "d1_databases": [{ "binding": "DB", "database_name": "trydemoswap-db" }],
+  // The site is served only at trydemoswap.com, so the workers.dev addresses stay off.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Settings and keys added in the dashboard survive each deploy.
+  "keep_vars": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "trydemoswap-db", "database_id": "fd30d1ef-ca29-47e1-a961-f1c01917624c" }],
   "observability": { "enabled": true }
 }
