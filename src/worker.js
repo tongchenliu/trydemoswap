@@ -1,6 +1,6 @@
 import { ready } from "./schema.js";
 import { mailOn, sendMail, codeMail, noteMail } from "./mail.js";
-import { b64u, unb64u, random, sha256, sameText, hashKey } from "./crypto.js";
+import { b64u, unb64u, random, sha256, sameText, hashKey, assetKey } from "./crypto.js";
 
 const SESSION = "__Host-ds_session";
 const FLOW = "__Host-ds_flow";
@@ -92,6 +92,7 @@ async function mustUser(req, db) {
   return u;
 }
 const isAdmin = async (db, user) => !!(await db.prepare("SELECT 1 FROM owners WHERE user_id=?").bind(user.id).first());
+const isDeveloper = async (db, user) => !!(await db.prepare("SELECT 1 FROM developers WHERE user_id=?").bind(user.id).first());
 async function profile(db, env, u) {
   const [ids, pw, pts, log] = await db.batch([
     db.prepare("SELECT provider, uid FROM identities WHERE user_id=?").bind(u.id),
@@ -100,11 +101,12 @@ async function profile(db, env, u) {
     db.prepare("SELECT delta, reason, created_at FROM points WHERE user_id=? ORDER BY id DESC LIMIT 20").bind(u.id),
   ]);
   const by = Object.fromEntries(ids.results.map((r) => [r.provider, r.uid]));
+  const admin = await isAdmin(db, u);
   return {
     name: u.name, avatar: u.avatar, email: u.email, since: u.created_at,
     points: pts.results[0].n, history: log.results,
     logins: { email: pw.results[0]?.email || null, steam: by.steam || null, google: !!by.google },
-    admin: await isAdmin(db, u),
+    admin, developer: admin || (await isDeveloper(db, u)),
   };
 }
 
@@ -397,7 +399,17 @@ async function shareStats(req, url, env) {
   return json({ share: value });
 }
 
-const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/reset": reset, "/api/reset/verify": resetVerify, "/api/login": login, "/api/logout": logout, "/api/profile": saveProfile, "/api/delete-account": deleteAccount, "/api/feedback": feedback, "/api/stats/share": shareStats };
+/* ---------- free assets for developers ---------- */
+async function unlockAsset(req, url, env) {
+  const db = env.DB, u = await mustUser(req, db), d = await body(req, url), id = str(d.id);
+  if (!/^[a-z0-9-]{1,60}$/.test(id)) throw new Fail(404, "not_found");
+  if (!(await isAdmin(db, u)) && !(await isDeveloper(db, u))) throw new Fail(403, "not_developer");
+  const master = (await db.prepare("SELECT value FROM settings WHERE key='asset_key'").first())?.value;
+  if (!master) throw new Fail(503, "assets_off");
+  return json({ key: await assetKey(master, id) });
+}
+
+const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/reset": reset, "/api/reset/verify": resetVerify, "/api/login": login, "/api/logout": logout, "/api/profile": saveProfile, "/api/delete-account": deleteAccount, "/api/feedback": feedback, "/api/stats/share": shareStats, "/api/assets/key": unlockAsset };
 
 export default {
   async fetch(req, env, ctx) {

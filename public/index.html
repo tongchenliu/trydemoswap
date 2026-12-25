@@ -194,8 +194,12 @@
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  .phone-link{display:none}
+  .dev-band .btn{margin:0 8px 10px 0}
   @media (max-width:900px){
     nav.links{display:none}
+    .phone-link{display:block;padding:10px 16px;border-top:1px solid var(--line);font-size:15px;font-weight:700;text-decoration:none}
+    .phone-link::after{content:" →"}
     .tracks,.dev-band .wrap{grid-template-columns:1fr;gap:36px}
     .keys,.rules{grid-template-columns:1fr}
     .row{grid-template-columns:1fr 1fr;gap:8px 16px}
@@ -262,6 +266,7 @@
       <a href="#demos" data-i18n="nav_demos">Demos</a>
       <a href="#keys" data-i18n="nav_keys">Keys</a>
       <a href="#developers" data-i18n="nav_dev">For developers</a>
+      <a href="/assets" data-i18n="nav_assets">Free assets</a>
     </nav>
     <div class="right">
       <a class="points" id="pointsPill" href="/account" hidden><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2.500 0h15A2.500 2.500 0 0 1 20 2.500V5a2 2 0 0 0 0 4v2.500a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 0 11.500V9a2 2 0 0 0 0-4V2.500A2.500 2.500 0 0 1 2.500 0Z" fill="#F4B526"/><path d="M8 4l5 3-5 3Z" fill="#15213B"/></svg><span class="label" data-i18n="my_pts">My points</span> <span id="pointsTop">0</span></a>
@@ -269,6 +274,7 @@
       <a class="btn btn-ink btn-sm" id="signIn" href="/login" data-i18n="signin_short">Sign in</a>
     </div>
   </div>
+  <a class="phone-link" href="/assets" data-i18n="nav_assets">Free assets</a>
 </header>
 
 <main>
@@ -383,6 +389,7 @@
         <h2 id="devTitle" data-i18n="dev_title">Made a game? Get it played.</h2>
         <p class="intro" data-i18n="dev_intro">Small games get lost on Steam. DemoSwap puts your demo in front of players who have agreed to play properly and write something useful.</p>
         <a class="btn btn-ink" href="/feedback?topic=developer" data-i18n="dev_cta">Join the developer waitlist</a>
+        <a class="btn btn-ghost" href="/assets" data-i18n="assets_cta">See the free assets</a>
         <p class="soon" data-i18n="dev_soon">Free to list. Developer sign-ups open soon.</p>
       </div>
       <ul>
@@ -421,7 +428,7 @@
 <footer>
   <div class="wrap">
     <span>© 2026 DemoSwap, trydemoswap.com</span>
-    <span><a href="/feedback" data-i18n="ft_feedback">Feedback</a> &nbsp; <a href="/privacy" data-i18n="ft_privacy">Privacy</a></span>
+    <span><a href="/assets" data-i18n="nav_assets">Free assets</a> &nbsp; <a href="/feedback" data-i18n="ft_feedback">Feedback</a> &nbsp; <a href="/privacy" data-i18n="ft_privacy">Privacy</a></span>
     <span data-i18n="footer_note">Not affiliated with Valve or Steam.</span>
   </div>
 </footer>
@@ -471,7 +478,7 @@
   var T = {
     en:{
       lemur_call:"Call the lemur",
-      nav_how:"How it works",nav_demos:"Demos",nav_keys:"Keys",nav_dev:"For developers",
+      nav_how:"How it works",nav_demos:"Demos",nav_keys:"Keys",nav_dev:"For developers",nav_assets:"Free assets",assets_cta:"See the free assets",
       pts:"points",pts_demo:"sample points",my_pts:"My points",my_account:"My account",signin_short:"Sign in",ft_feedback:"Feedback",ft_privacy:"Privacy",
       h1a:"Play a demo.",h1b:"Tell them the truth.",h1c:"Get the key.",
       lede:"DemoSwap connects small game developers who need playtesters with players who want new games. You play a demo on Steam, write feedback the developer can actually use, and earn points for Steam keys.",
@@ -515,7 +522,7 @@
     },
     zh:{
       lemur_call:"叫一下狐猴",
-      nav_how:"怎么玩",nav_demos:"试玩",nav_keys:"兑换",nav_dev:"开发者",
+      nav_how:"怎么玩",nav_demos:"试玩",nav_keys:"兑换",nav_dev:"开发者",nav_assets:"免费素材",assets_cta:"看看免费素材",
       pts:"积分",pts_demo:"示例积分",my_pts:"我的积分",my_account:"我的账户",signin_short:"登录",ft_feedback:"反馈",ft_privacy:"隐私说明",
       h1a:"试玩一款游戏，",h1b:"说出真实感受，",h1c:"拿走激活码。",
       lede:"DemoSwap 连接需要试玩反馈的独立开发者，和想玩新游戏的玩家。你在 Steam 上试玩，写下开发者真正用得上的反馈，就能攒积分换 Steam 激活码。",

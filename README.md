@@ -24,3 +24,11 @@ Add these in Cloudflare under the Worker's Settings > Variables and Secrets. Nev
 ## Site owner
 
 The accounts listed in the `owners` table can read visitor messages on their account page and open `/stats`. Add one with the account's id: `INSERT INTO owners(user_id) VALUES('...')`. Owners are not counted in the stats. From `/stats` an owner can create a link that shows only the totals.
+
+## Free assets
+
+`/assets` is the shop for developers. `public/files/` holds `catalog.json`, a picture and a turnaround picture per asset, and the asset itself as `<id>.bin`. This repository is public, so each `.bin` is encrypted (AES-GCM: 12-byte IV, then data; the id is the additional data). Its key is HMAC-SHA256 of `asset:<id>` with the `asset_key` value in the database's `settings` table. The site hands the key only to site owners and to accounts in the `developers` table:
+
+    INSERT INTO developers(user_id, created_at) VALUES('...', unixepoch())
+
+Only add assets you made yourself. Fab, Megascans and MetaHuman content can't be given away.

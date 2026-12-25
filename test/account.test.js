@@ -2,6 +2,8 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { getPlatformProxy } from "wrangler";
 import worker from "../src/worker.js";
+import { readFile } from "node:fs/promises";
+import { assetKey } from "../src/crypto.js";
 
 const O = "https://trydemoswap.com";
 let proxy, env, mails, steamSays, google, realFetch = globalThis.fetch;
@@ -164,4 +166,24 @@ test("stats: owner only, totals only, owner left out, link can be replaced and t
   const k2 = (await o.go("/api/stats/share", { on: true })).body.share;
   assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": k1 })).body.error, "link_off"); assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": k2 })).status, 200);
   await o.go("/api/stats/share", { on: false }); assert.equal((await anon.go("/api/stats", undefined, { "X-Stats-Key": k2 })).status, 404);
+});
+
+test("free assets: only developers and the owner get a key", async () => {
+  const b = new Browser(), ask = (id = "life-jacket") => b.go("/api/assets/key", { id });
+  await env.DB.prepare("INSERT INTO settings(key,value) VALUES('asset_key','secret')").run();
+  assert.equal((await ask()).body.error, "signed_out");
+  await b.join("dev@ex.com", key("a"), "Dev");
+  assert.equal((await b.me()).developer, false); assert.equal((await ask()).body.error, "not_developer");
+  await env.DB.prepare("INSERT INTO developers(user_id,created_at) SELECT id, 1 FROM users WHERE name='Dev'").run();
+  assert.equal((await b.me()).developer, true);
+  assert.equal((await ask()).body.key, await assetKey("secret", "life-jacket"));
+  assert.notEqual((await ask("dive-tank")).body.key, (await ask()).body.key);
+  assert.equal((await ask("../x")).status, 404);
+  await env.DB.prepare("DELETE FROM developers").run(); await own("Dev");
+  assert.equal((await ask()).status, 200);
+});
+
+test("every asset in the catalog has its files", async () => {
+  const dir = new URL("../public/files/", import.meta.url), c = JSON.parse(await readFile(new URL("catalog.json", dir)));
+  for (const x of c.items) { assert.ok(c.cats.some((k) => k.id === x.cat)); for (const e of [".bin", ".webp", ".turn.webp"]) await readFile(new URL(x.id + e, dir)); }
 });

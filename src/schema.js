@@ -29,6 +29,9 @@ const STATEMENTS = [
      tries INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, PRIMARY KEY (email, purpose))`,
   // Who runs the site. Added by hand in the database; owners are left out of the stats.
   `CREATE TABLE IF NOT EXISTS owners (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)`,
+  // Developers who may download the free assets. Site owners always can.
+  `CREATE TABLE IF NOT EXISTS developers (
+     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, created_at INTEGER NOT NULL)`,
   // One row per person per day they were here signed in.
   `CREATE TABLE IF NOT EXISTS seen (
      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, PRIMARY KEY (user_id, day))`,

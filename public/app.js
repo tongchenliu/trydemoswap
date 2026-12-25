@@ -241,10 +241,12 @@
     }
   };
 
+  window.DS = { t: t, api: api, paint: paint, onLang: onLang, lang: function () { return lang; }, words: T };
+
   (async function () {
     paint();
     if (q.get("error")) say(q.get("error"));
-    if (page === "privacy" || page === "404") return;
+    if (page === "privacy" || page === "404" || page === "assets") return;
     if (page === "stats") { pages.stats(); return; }
     if (page !== "account") pages[page]({});
     var me; try { me = await api("/api/me"); } catch (e) { me = { user: null }; if (page === "account") { say(e.message); return; } }

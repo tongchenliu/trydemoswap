@@ -21,3 +21,9 @@ export async function hashKey(key, salt) {
   return b64u(await crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", salt: unb64u(salt), iterations: 10000 }, base, 256));
 }
+
+// Free assets sit in public/files encrypted, one key per file. The master key is only in the database.
+export async function assetKey(master, id) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(master), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64u(await crypto.subtle.sign("HMAC", k, enc.encode("asset:" + id)));
+}
