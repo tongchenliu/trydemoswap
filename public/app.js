@@ -14,7 +14,7 @@
       have: "Already have an account?", none: "New here?", forgot: "Forgot password?", back_login: "Back to sign in",
       resend: "Send a new code", resend_in: "Send a new code in {n}s", resent: "New code sent.",
       topic: "What is it about?", tp_general: "General", tp_bug: "Something is broken", tp_idea: "An idea", tp_developer: "I want to list my game",
-      message: "Your message", reply_to: "Email for a reply (optional)", do_send: "Send", sent: "Sent. Thank you, we read every message.",
+      message: "Your message", dev_hint: "What's the game called, how far along is it, and is there a link or a video we can look at?", reply_to: "Email for a reply (optional)", do_send: "Send", sent: "Sent. Thank you, we read every message.",
       signout: "Sign out", points: "Points", pts: "points", no_points: "No points yet. When a developer marks your feedback helpful, the points show up here.",
       logins: "Ways to sign in", linked: "Linked", link: "Link", not_linked: "Not linked", steam_why: "Needed to check playtime and receive keys",
       google_why: "Sign in with one click", email_pw: "Email and password", profile: "Profile", contact: "Contact email", login_email: "This is your sign-in email.",
@@ -51,7 +51,7 @@
       have: "已经有账号了？", none: "还没有账号？", forgot: "忘记密码？", back_login: "回到登录",
       resend: "重新发送验证码", resend_in: "{n} 秒后可以重新发送", resent: "新的验证码已发送。",
       topic: "关于什么？", tp_general: "随便聊聊", tp_bug: "哪里坏了", tp_idea: "我有个想法", tp_developer: "我想上架我的游戏",
-      message: "你想说的话", reply_to: "你的邮箱，方便我们回复（可不填）", do_send: "发送", sent: "已发送，谢谢你，每一条我们都会看。",
+      message: "你想说的话", dev_hint: "游戏叫什么、做到哪一步了、有没有能看的链接或视频？", reply_to: "你的邮箱，方便我们回复（可不填）", do_send: "发送", sent: "已发送，谢谢你，每一条我们都会看。",
       signout: "退出登录", points: "积分", pts: "积分", no_points: "还没有积分。开发者把你的反馈标为有用以后，积分就会出现在这里。",
       logins: "登录方式", linked: "已绑定", link: "绑定", not_linked: "未绑定", steam_why: "核实试玩时长、领取激活码要用到",
       google_why: "以后一键登录", email_pw: "邮箱和密码", profile: "个人资料", contact: "联系邮箱", login_email: "这是你的登录邮箱。",
@@ -163,6 +163,8 @@
     },
     feedback: function () {
       if (["general", "bug", "idea", "developer"].indexOf(q.get("topic")) >= 0) $("topic").value = q.get("topic");
+      function hint() { $("message").placeholder = $("topic").value === "developer" ? t("dev_hint") : ""; }
+      $("topic").addEventListener("change", hint); onLang.push(hint); hint();
       submit($("form"), async function () {
         var b = $("message"), m = $("email");
         if (b.value.trim().length < 5) return bad(b, "bad_message");
