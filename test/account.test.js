@@ -185,5 +185,5 @@ test("free assets: only developers and the owner get a key", async () => {
 
 test("every asset in the catalog has its files", async () => {
   const dir = new URL("../public/files/", import.meta.url), c = JSON.parse(await readFile(new URL("catalog.json", dir)));
-  for (const x of c.items) { assert.ok(c.cats.some((k) => k.id === x.cat)); for (const e of [".bin", ".webp", ".turn.webp"]) await readFile(new URL(x.id + e, dir)); }
+  for (const x of c.items) { assert.ok(c.cats.some((k) => k.id === x.cat)); for (const e of [".bin", ".webp", ...(x.film ? [".mp4", ".small.mp4"] : x.spin || x.soon ? [".turn.webp"] : [])]) await readFile(new URL(x.id + e, dir)); }
 });
