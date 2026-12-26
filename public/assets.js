@@ -60,8 +60,8 @@
     $("groups").replaceChildren.apply($("groups"), groups); $("empty").hidden = total > 0; $("count").textContent = t("a_count", { n: total });
   }
 
-  /* One picture holds the 24 views around a model. */
-  function grid() { return [6, 4]; }
+  /* One picture holds the 18 views around a model. */
+  function grid() { return [6, 3]; }
   /* A model at rest shows its large picture; the turnaround lies under it and shows while it is turned. */
   function paintFrame() {
     var g = grid(), c = frame % g[0], r = Math.floor(frame / g[0]), v = $("view").style, rest = frame === 0;
@@ -109,7 +109,7 @@
   });
   var v = $("view"), from = null;
   v.addEventListener("pointerdown", function (e) { from = { x: e.clientX, f: frame }; if (kind(open) === "model") v.setPointerCapture(e.pointerId); });
-  v.addEventListener("pointermove", function (e) { if (!from || kind(open) !== "model") return; frame = from.f; step(Math.round((e.clientX - from.x) / v.clientWidth * 24)); });
+  v.addEventListener("pointermove", function (e) { if (!from || kind(open) !== "model") return; frame = from.f; step(Math.round((e.clientX - from.x) / v.clientWidth * 18)); });
   ["pointerup", "pointercancel"].forEach(function (n) { v.addEventListener(n, function () { from = null; }); });
   v.addEventListener("click", function () { if (kind(open) === "motion") play($("clip").paused); });
   v.addEventListener("keydown", function (e) { var m = kind(open) === "motion"; if (m && e.key === " ") { e.preventDefault(); play($("clip").paused); } else if (!m && e.key === "ArrowRight") step(1); else if (!m && e.key === "ArrowLeft") step(-1); });
