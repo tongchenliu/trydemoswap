@@ -409,11 +409,26 @@ async function unlockAsset(req, url, env) {
   return json({ key: await assetKey(master, id) });
 }
 
+/* Safari only plays a video that can be sent in pieces, which static files alone don't do. */
+async function clip(req, env) {
+  const r = await env.ASSETS.fetch(new Request(req.url)), h = new Headers(r.headers);
+  if (r.status !== 200) return r;
+  const all = await r.arrayBuffer(), size = all.byteLength, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+  h.set("Accept-Ranges", "bytes"); h.set("Cache-Control", "public, max-age=86400");
+  const send = (status, part) => { h.set("Content-Length", String(part.byteLength)); return new Response(req.method === "HEAD" ? null : part, { status, headers: h }); };
+  if (!m || (!m[1] && !m[2])) return send(200, all);
+  const from = m[1] ? +m[1] : Math.max(size - +m[2], 0), to = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (from >= size || from > to) { h.set("Content-Range", "bytes */" + size); return send(416, new ArrayBuffer(0)); }
+  h.set("Content-Range", `bytes ${from}-${to}/${size}`);
+  return send(206, all.slice(from, to + 1));
+}
+
 const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/reset": reset, "/api/reset/verify": resetVerify, "/api/login": login, "/api/logout": logout, "/api/profile": saveProfile, "/api/delete-account": deleteAccount, "/api/feedback": feedback, "/api/stats/share": shareStats, "/api/assets/key": unlockAsset };
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
+    if (path.startsWith("/clips/") && (req.method === "GET" || req.method === "HEAD")) return clip(req, env);
     if (!path.startsWith("/api/") && !path.startsWith("/auth/")) return env.ASSETS.fetch(req);
     try {
       await ready(env.DB);

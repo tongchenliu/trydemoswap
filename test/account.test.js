@@ -185,5 +185,15 @@ test("free assets: only developers and the owner get a key", async () => {
 
 test("every asset in the catalog has its files", async () => {
   const dir = new URL("../public/files/", import.meta.url), c = JSON.parse(await readFile(new URL("catalog.json", dir)));
-  for (const x of c.items) { assert.ok(c.cats.some((k) => k.id === x.cat)); for (const e of [".bin", ".webp", ...(x.film ? [".mp4", ".small.mp4"] : x.spin || x.soon ? [".turn.webp"] : [])]) await readFile(new URL(x.id + e, dir)); }
+  for (const x of c.items) { assert.ok(c.cats.some((k) => k.id === x.cat)); for (const e of [".bin", ".webp", ...(x.spin ? [".turn.webp"] : []), ...(x.film ? ["../clips/" + x.id + ".mp4", "../clips/" + x.id + ".small.mp4"] : [])]) await readFile(new URL(e.startsWith("..") ? e : x.id + e, dir)); }
+});
+
+test("clips can be sent in pieces, as Safari asks", async () => {
+  const E = { ASSETS: { fetch: async (q) => new URL(q.url).pathname === "/clips/a.mp4" ? new Response("0123456789", { headers: { "Content-Type": "video/mp4" } }) : new Response("no", { status: 404 }) } };
+  const get = (range, path = "/clips/a.mp4", method = "GET") => worker.fetch(new Request(O + path, { method, headers: range ? { Range: range } : {} }), E, { waitUntil() {} });
+  let r = await get(); assert.equal(r.status, 200); assert.equal(r.headers.get("Accept-Ranges"), "bytes"); assert.equal(await r.text(), "0123456789");
+  r = await get("bytes=0-1"); assert.equal(r.status, 206); assert.equal(r.headers.get("Content-Range"), "bytes 0-1/10"); assert.equal(r.headers.get("Content-Type"), "video/mp4"); assert.equal(await r.text(), "01");
+  assert.equal(await (await get("bytes=7-")).text(), "789"); assert.equal(await (await get("bytes=-2")).text(), "89"); assert.equal(await (await get("bytes=8-99")).text(), "89");
+  r = await get("bytes=10-"); assert.equal(r.status, 416); assert.equal(r.headers.get("Content-Range"), "bytes */10");
+  assert.equal((await get("", "/clips/b.mp4")).status, 404); assert.equal(await (await get("bytes=0-1", "/clips/a.mp4", "HEAD")).text(), "");
 });

@@ -27,7 +27,7 @@ The accounts listed in the `owners` table can read visitor messages on their acc
 
 ## Free assets
 
-`/assets` is the shop for developers. `public/files/` holds `catalog.json`, a picture per asset, a turnaround picture per model (`spin` in the catalog), two sizes of video per motion (`film`), and the asset itself as `<id>.bin`. Motions marked `soon` are hidden until their video is recorded. This repository is public, so each `.bin` is encrypted (AES-GCM: 12-byte IV, then data; the id is the additional data). Its key is HMAC-SHA256 of `asset:<id>` with the `asset_key` value in the database's `settings` table. The site hands the key only to site owners and to accounts in the `developers` table:
+`/assets` is the shop for developers. `public/files/` holds `catalog.json`, a picture per asset, a turnaround picture per model (`spin` in the catalog), two sizes of video per motion (`film`, in `public/clips/`), and the asset itself as `<id>.bin`. Motions marked `soon` are hidden until their video is recorded. This repository is public, so each `.bin` is encrypted (AES-GCM: 12-byte IV, then data; the id is the additional data). Its key is HMAC-SHA256 of `asset:<id>` with the `asset_key` value in the database's `settings` table. The site hands the key only to site owners and to accounts in the `developers` table:
 
     INSERT INTO developers(user_id, created_at) VALUES('...', unixepoch())
 

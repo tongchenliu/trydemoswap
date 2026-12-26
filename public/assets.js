@@ -39,7 +39,7 @@
   var eye = !still && "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       var c = e.target.querySelector("video");
-      if (e.isIntersecting && !c) { c = document.createElement("video"); c.muted = c.loop = c.playsInline = true; c.src = "/files/" + e.target.dataset.id + ".small.mp4"; c.addEventListener("playing", function () { c.classList.add("on"); }); e.target.append(c); }
+      if (e.isIntersecting && !c) { c = document.createElement("video"); c.muted = c.loop = c.playsInline = true; c.src = "/clips/" + e.target.dataset.id + ".small.mp4"; c.addEventListener("playing", function () { c.classList.add("on"); }); e.target.append(c); }
       if (c) { if (e.isIntersecting) c.play().catch(function () { }); else c.pause(); }
     });
   }, { threshold: .4 }) : null;
@@ -73,7 +73,7 @@
   function show(x) {
     open = x; frame = 0; say();
     var m = kind(x) === "motion", c = $("clip"); $("view").classList.toggle("turn", !m && !!x.spin); $("view").classList.toggle("film", m); c.hidden = !m;
-    if (m) { $("view").style.backgroundImage = "none"; c.poster = "/files/" + x.id + ".webp?2"; c.src = "/files/" + x.id + ".mp4"; } else { c.removeAttribute("src"); c.load(); paintFrame(); }
+    if (m) { $("view").style.backgroundImage = "none"; c.poster = "/files/" + x.id + ".webp?2"; c.src = "/clips/" + x.id + ".mp4"; } else { c.removeAttribute("src"); c.load(); paintFrame(); }
     drawSheet();
     if (!$("sheet").open) $("sheet").showModal(); $("sheet").scrollTop = 0;
     if (m && !still) play(true);

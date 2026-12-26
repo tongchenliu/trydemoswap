@@ -7,7 +7,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/auth/*"]
+    "run_worker_first": ["/api/*", "/auth/*", "/clips/*"]
   },
   // The site is served only at trydemoswap.com, so the workers.dev addresses stay off.
   "workers_dev": false,
