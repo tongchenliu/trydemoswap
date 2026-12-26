@@ -1,6 +1,6 @@
 /* Sign-up, sign-in, account and feedback pages */
 :root{--paper:#E8EDF2;--card:#fff;--ink:#15213B;--soft:#4B5873;--line:#C6D0DB;--brass:#F4B526;--mint:#18806A;--red:#B3261E;
-  --font:"Bricolage Grotesque Variable","Bricolage Grotesque","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+  --font:"Bricolage Grotesque Variable","Bricolage Grotesque","PingFang SC","Hiragino Sans GB","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
