@@ -2,7 +2,7 @@
    pages that take a password (login, signup, reset) or on the private stats page. */
 (function () {
   "use strict";
-  var ID = ""; // Measurement ID, "G-…", from Google Analytics > Admin > Data streams. Empty = off.
+  var ID = "G-VY3HRQ4GJE"; // Measurement ID, "G-…", from Google Analytics > Admin > Data streams.
   if (!/^G-[A-Z0-9]+$/.test(ID)) return;
   var W = {
     en: { ask: "Can we count your visit with Google Analytics? It uses cookies and helps us show that real people come here.", yes: "Yes, count me", no: "No thanks", is_yes: "Right now: your visits are counted.", is_no: "Right now: your visits are not counted.", more: "Privacy" },
