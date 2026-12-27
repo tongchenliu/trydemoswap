@@ -15,14 +15,14 @@
 <div class="auth"><div>
     <p class="msg" id="msg" role="alert" hidden></p>
     <h1 data-t="t_login">Welcome back</h1><p class="sub" data-t="s_login">Sign in to see your points and playtests.</p>
+      <div class="stack"><a class="btn" href="/auth/steam" data-t="steam">Continue with Steam</a><a class="btn line" id="google" href="/auth/google" data-t="google" hidden>Continue with Google</a></div>
+      <div class="or" data-t="or_email">or use email</div>
     <form id="form" novalidate>
       <div class="field"><label for="email" data-t="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></div>
       <div class="field"><label for="password" data-t="password">Password</label><div class="pw"><input id="password" type="password" autocomplete="current-password"><button type="button" data-t="show">Show</button></div></div>
       <p class="row-end" id="forgot" hidden><a class="link" href="/reset" data-t="forgot">Forgot password?</a></p>
-      <button class="btn" type="submit" data-t="do_login">Sign in</button>
+      <button class="btn line" type="submit" data-t="do_login">Sign in</button>
     </form>
-    <div class="or" data-t="or">or</div>
-      <div class="stack"><a class="btn line" href="/auth/steam" data-t="steam">Continue with Steam</a><a class="btn line" id="google" href="/auth/google" data-t="google" hidden>Continue with Google</a></div>
     <p class="after"><span data-t="none">New here?</span> <a href="/signup" data-t="do_signup">Create account</a></p>
   </div><div class="art" aria-hidden="true"><img src="/lemur.webp" width="720" height="720" alt=""></div></div>
 </main>
