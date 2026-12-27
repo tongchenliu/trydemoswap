@@ -32,3 +32,9 @@ The accounts listed in the `owners` table can read visitor messages on their acc
     INSERT INTO developers(user_id, created_at) VALUES('...', unixepoch())
 
 Only add assets you made yourself. Fab, Megascans and MetaHuman content can't be given away.
+
+## Google Analytics and consent
+
+Put the Measurement ID (`G-…`) in `public/analytics.js`; empty means off. It loads only after a visitor says yes, and never on the login, sign-up, reset or stats pages.
+
+Creating an account needs the personal-data tick. Each tick is stored in `consents` with the version of the privacy page. When `public/privacy.html` changes, update its date and `PRIVACY` in `src/worker.js`.

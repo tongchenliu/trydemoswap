@@ -5,6 +5,7 @@ import { b64u, unb64u, random, sha256, sameText, hashKey, assetKey } from "./cry
 const SESSION = "__Host-ds_session";
 const FLOW = "__Host-ds_flow";
 const DAY = 86400;
+const PRIVACY = "2026-12-26"; // change together with the date on public/privacy.html
 const TOPICS = ["general", "bug", "idea", "developer"];
 const now = () => Math.floor(Date.now() / 1000);
 
@@ -130,12 +131,14 @@ async function useCode(db, email, purpose, code) {
   await db.prepare("DELETE FROM codes WHERE email=? AND purpose=?").bind(email, purpose).run();
   return row.data ? JSON.parse(row.data) : null;
 }
+const agreed = (db, id, at) => db.prepare("INSERT INTO consents(user_id,version,agreed_at) VALUES(?,?,?)").bind(id, PRIVACY, at);
 async function createWithPassword(db, { name, email, salt, hash }, verified) {
   const id = crypto.randomUUID(), t = now();
   try {
     await db.batch([
       db.prepare("INSERT INTO users(id,name,email,email_verified,created_at) VALUES(?,?,?,?,?)").bind(id, name, email, verified, t),
       db.prepare("INSERT INTO passwords(email,user_id,salt,hash,created_at) VALUES(?,?,?,?,?)").bind(email, id, salt, hash, t),
+      agreed(db, id, t),
     ]);
   } catch (e) {
     if (/UNIQUE/i.test(String(e))) throw new Fail(409, "email_taken");
@@ -146,6 +149,7 @@ async function createWithPassword(db, { name, email, salt, hash }, verified) {
 async function signup(req, url, env) {
   const db = env.DB, d = await body(req, url), ip = ipOf(req);
   const name = cleanName(d.name), email = cleanEmail(d.email), key = cleanKey(d.key);
+  if (d.agree !== true) throw new Fail(400, "need_agree");
   if (await tooMany(db, "signup:" + ip, 10, 3600)) throw new Fail(429, "slow_down");
   await hit(db, "signup:" + ip);
   if (await db.prepare("SELECT 1 FROM passwords WHERE email=?").bind(email).first()) throw new Fail(409, "email_taken");
@@ -200,7 +204,7 @@ async function login(req, url, env) {
 
 /* ---------- Steam and Google ---------- */
 function beginFlow(url, extra = {}) {
-  const flow = { state: random(16), link: url.searchParams.get("link") === "1", ...extra };
+  const flow = { state: random(16), link: url.searchParams.get("link") === "1", agree: url.searchParams.get("agree") === "1", ...extra };
   return { flow, set: cookie(FLOW, b64u(new TextEncoder().encode(JSON.stringify(flow))), 600) };
 }
 function readFlow(req, url) {
@@ -235,7 +239,7 @@ async function steamIdentity(req, url, env) {
   send.set("openid.mode", "check_authentication");
   const r = await fetch("https://steamcommunity.com/openid/login", { method: "POST", body: send });
   if (!r.ok || !/^is_valid:true$/m.test(await r.text())) throw new Fail(400, "steam_failed");
-  const who = { provider: "steam", uid: id[1], name: "Steam player", avatar: null, link: flow.link };
+  const who = { provider: "steam", uid: id[1], name: "Steam player", avatar: null, link: flow.link, agree: flow.agree };
   if (env.STEAM_API_KEY) {
     try {
       const s = await fetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${encodeURIComponent(env.STEAM_API_KEY)}&steamids=${id[1]}`);
@@ -276,7 +280,7 @@ async function googleIdentity(req, url, env) {
     c.exp > now() && flow.nonce && c.nonce === flow.nonce && c.sub;
   if (!ok) throw new Fail(400, "google_failed");
   return {
-    provider: "google", uid: String(c.sub), name: c.given_name || c.name || "Player", link: flow.link,
+    provider: "google", uid: String(c.sub), name: c.given_name || c.name || "Player", link: flow.link, agree: flow.agree,
     avatar: /^https:\/\//.test(c.picture || "") ? c.picture : null, email: c.email_verified ? String(c.email).toLowerCase() : null,
   };
 }
@@ -298,18 +302,21 @@ async function finish(req, env, who) {
     }
     return redirect("/account?ok=linked", [clear]);
   }
+  const fresh = !owner;
   if (!owner) {
+    if (!who.agree) throw new Fail(400, "need_agree");
     const id = crypto.randomUUID();
     const name = [...String(who.name).replace(/[\p{Cc}\p{Cf}]/gu, "").trim()].slice(0, 24).join("") || "Player";
     try {
       await db.batch([
         db.prepare("INSERT INTO users(id,name,avatar,email,email_verified,created_at) VALUES(?,?,?,?,?,?)").bind(id, name, who.avatar, who.email || null, who.email ? 1 : 0, t),
         db.prepare("INSERT INTO identities(provider,uid,user_id,created_at) VALUES(?,?,?,?)").bind(who.provider, who.uid, id, t),
+        agreed(db, id, t),
       ]);
       owner = { user_id: id };
     } catch (e) { owner = await find(); if (!owner) throw e; }
   }
-  return redirect("/account", [clear, await startSession(db, owner.user_id)]);
+  return redirect(fresh ? "/account?ok=new" : "/account", [clear, await startSession(db, owner.user_id)]);
 }
 
 /* ---------- account and feedback ---------- */
@@ -448,7 +455,7 @@ export default {
       if (!known) console.error(path, e?.stack || e);
       const code = known ? e.code : "server";
       if (path.startsWith("/auth/")) {
-        const back = code === "already_linked" ? "/account" : "/login";
+        const back = code === "already_linked" ? "/account" : code === "need_agree" ? "/signup" : "/login";
         return redirect(`${back}?error=${code}`, [cookie(FLOW, "", 0)]);
       }
       return json({ error: code }, known ? e.status : 500);

@@ -27,6 +27,10 @@ const STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS codes (
      email TEXT NOT NULL, purpose TEXT NOT NULL, hash TEXT NOT NULL, data TEXT,
      tries INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, PRIMARY KEY (email, purpose))`,
+  // When each person ticked the personal-data box, and which wording of the privacy page they saw.
+  `CREATE TABLE IF NOT EXISTS consents (
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, version TEXT NOT NULL,
+     agreed_at INTEGER NOT NULL, PRIMARY KEY (user_id, version))`,
   // Who runs the site. Added by hand in the database; owners are left out of the stats.
   `CREATE TABLE IF NOT EXISTS owners (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)`,
   // Developers who may download the free assets. Site owners always can.

@@ -28,6 +28,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none;box
 input[aria-invalid=true]{border-color:var(--red)}
 input[readonly]{background:#F1F4F7;color:var(--soft)}
 textarea{min-height:150px;resize:vertical}
+.agree{display:flex;gap:12px;align-items:flex-start;margin:4px 0 18px}
+.agree input{flex:none;width:22px;height:22px;margin:0;padding:0;accent-color:var(--ink)}
+.agree label{margin:0;font-weight:400;line-height:1.45}
+.agree input[aria-invalid=true]{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
 .pw{position:relative}
 .pw input{padding-right:76px}
@@ -68,6 +72,8 @@ textarea{min-height:150px;resize:vertical}
 .list .t span{color:var(--soft);font-size:15px;white-space:pre-wrap}
 .ok{color:var(--mint);font-weight:700;font-size:15px;white-space:nowrap}
 .legal h2{margin:28px 0 6px}
+.count-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.count-row button{border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:9px 16px;font-size:15px;font-weight:700}
 .legal p{margin:0;color:var(--soft);max-width:64ch}
 @media (max-width:860px){
   .auth{grid-template-columns:1fr;gap:28px;min-height:0}

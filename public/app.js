@@ -10,6 +10,7 @@
       name: "Nickname", email: "Email", password: "Password", new_password: "New password", code: "6-digit code",
       show: "Show", hide: "Hide", pw_hint: "At least 8 characters.",
       do_signup: "Create account", do_login: "Sign in", do_code: "Send code", do_verify: "Confirm", do_reset: "Save new password",
+      agree_a: "I agree that DemoSwap collects and uses my personal data as described in the", agree_link: "privacy notice", agree_b: ".", e_need_agree: "To create an account, first tick the box about your personal data.",
       busy: "One moment…", or: "or", steam: "Continue with Steam", google: "Continue with Google",
       have: "Already have an account?", none: "New here?", forgot: "Forgot password?", back_login: "Back to sign in",
       resend: "Send a new code", resend_in: "Send a new code in {n}s", resent: "New code sent.",
@@ -47,6 +48,7 @@
       name: "昵称", email: "邮箱", password: "密码", new_password: "新密码", code: "6 位验证码",
       show: "显示", hide: "隐藏", pw_hint: "至少 8 个字符。",
       do_signup: "创建账号", do_login: "登录", do_code: "发送验证码", do_verify: "确认", do_reset: "保存新密码",
+      agree_a: "我同意 DemoSwap 按照", agree_link: "隐私说明", agree_b: "收集和使用我的个人信息。", e_need_agree: "创建账号前，请先勾选同意个人信息那一项。",
       busy: "请稍等…", or: "或者", steam: "用 Steam 继续", google: "用 Google 继续",
       have: "已经有账号了？", none: "还没有账号？", forgot: "忘记密码？", back_login: "回到登录",
       resend: "重新发送验证码", resend_in: "{n} 秒后可以重新发送", resent: "新的验证码已发送。",
@@ -136,11 +138,17 @@
         if (!n.value.trim() || Array.from(n.value.trim()).length > 24) return bad(n, "bad_name");
         if (!okEmail(m.value)) return bad(m, "bad_email");
         if (p.value.length < 8) return bad(p, "short");
-        last = { name: n.value, email: m.value, key: await stretch(m.value, p.value), lang: lang };
+        if (!$("agree").checked) return bad($("agree"), "need_agree");
+        last = { agree: true, name: n.value, email: m.value, key: await stretch(m.value, p.value), lang: lang };
         var r = await api("/api/signup", last);
-        if (r.step === "code") codeStep(m.value.trim()); else location.href = "/account";
+        if (r.step === "code") codeStep(m.value.trim()); else location.href = "/account?ok=new";
       });
-      submit($("codeForm"), async function () { await api("/api/signup/verify", { email: last.email, code: $("code").value.replace(/\D/g, "") }); location.href = "/account"; });
+      submit($("codeForm"), async function () { await api("/api/signup/verify", { email: last.email, code: $("code").value.replace(/\D/g, "") }); location.href = "/account?ok=new"; });
+      // Steam and Google can create an account too, so they need the same tick.
+      document.querySelectorAll(".stack a").forEach(function (a) {
+        a.addEventListener("click", function (e) { if (!$("agree").checked) { e.preventDefault(); bad($("agree"), "need_agree"); } });
+        a.href += "?agree=1";
+      });
       $("again").addEventListener("click", async function () { try { await api("/api/signup", last); say("resent", true); cooldown(); } catch (e) { say(e.message); } });
     },
     login: function () {
