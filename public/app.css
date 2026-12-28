@@ -147,6 +147,10 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
 .stage{position:relative;background:var(--ink);border-radius:18px;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 150px);width:100%;display:grid;place-items:center;color:#fff}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+/* On a phone the game takes the whole screen, with one slim bar to leave it. */
+.sbar{display:none}.stage.fill{position:fixed;inset:0;z-index:60;width:auto;max-height:none;aspect-ratio:auto;border-radius:0;touch-action:none}
+.stage.fill .sbar{position:absolute;inset:0 0 auto;height:46px;display:flex;align-items:center;gap:12px;padding:0 6px 0 16px;font-weight:700}.sbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbar button{border:0;background:none;color:#fff;font:inherit;padding:10px 12px}
+.stage.fill iframe{top:46px;height:calc(100% - 46px)}
 .stage p{position:relative;margin:0;font-weight:700}
 .btn.brass{position:relative;width:auto;background:var(--brass);color:var(--ink);font-size:22px;font-weight:800;padding:18px 36px;border-radius:14px}.btn.brass:hover{background:#FFC84A}
 .under{display:flex;gap:20px;justify-content:flex-end;min-height:24px;margin:12px 0 24px}.under .hint{margin:0 auto 0 0}

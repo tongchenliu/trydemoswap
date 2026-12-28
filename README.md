@@ -51,3 +51,11 @@ To run both parts locally, start them one after the other:
 
     npx wrangler dev --port 8799 --persist-to /tmp/ds --var "PLAY_ORIGIN:http://*.localhost:8798"
     npx wrangler dev -c play/wrangler.dev.jsonc --port 8798 --persist-to /tmp/ds
+
+## Two players
+
+`Room` in `play/worker.js` is a Durable Object that passes short messages between two people in the same game: `wss://<game address>/_room/<5 digits>` (add `?new=1` to open the room). There's no chat and nothing is stored. It only works for the game numbers in `ROOM_GAMES`. A link like `/g/1001?room=12345` takes a friend straight into the room.
+
+## Our own small games
+
+Their source is in `games/`, with a copy in `public/files/house/` that is used when a new version is published.
