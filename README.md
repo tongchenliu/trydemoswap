@@ -41,7 +41,11 @@ Creating an account needs the personal-data tick. Each tick is stored in `consen
 
 ## Uploaded games
 
-Developers upload a web build as a .zip at `/upload`. The browser unpacks it and sends the files one by one; `src/games.js` checks each one and stores it in the R2 bucket `trydemoswap-games`. `play/` is a second Worker that serves those files inside a sandbox, each copy at an address of its own (`https://<build>-<number>.trydemoswap.com`), so a game can't reach accounts, other games or other sites. The format is described at `/format`. Limits: 300 MB and 1,000 files per game, 5 games per account, and uploads stop at 9 GB in total to stay inside the free storage.
+Developers upload a web build as a .zip at `/upload`. The browser unpacks it and sends the files one by one; `src/games.js` checks each one and stores it in the R2 bucket `trydemoswap-games`. `play/` is a second Worker that serves those files inside a sandbox, each copy at an address of its own (`https://<build>-<number>.trydemoswap.com`), so a game can't reach accounts, other games or other sites. The format is described at `/format`. Limits: 300 MB and 1,000 files per game, 5 games per account, and uploads stop at 8 GB in total to stay inside the free storage.
+
+## Games sent by an AI
+
+`src/ai.js` lets a developer's AI hand in a game, through MCP at `/mcp` (no sign-in, both the 2026-07-28 protocol and older clients) or with `curl -T` to `/api/ai/upload` (explained in `public/llms.txt`). It only stores a draft and returns a secret link. The developer opens the link at `/upload?draft=…`, signs in, checks the game and publishes it, so an AI never gets account access. Drafts live two days, at most 1.4 GB in total, and a daily job deletes the old ones. `/ai` explains the setup to people.
 
 To run both parts locally, start them one after the other:
 

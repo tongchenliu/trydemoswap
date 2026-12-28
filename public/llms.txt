@@ -1,0 +1,46 @@
+# DemoSwap
+
+> A free site where developers put playable web builds of unfinished games, and players try them in the browser with nothing to install. https://trydemoswap.com
+
+## Upload a game for the user
+
+You can send the game yourself. No account or key is needed. You get back a private link; the user opens it, signs in, checks the game and publishes it. Nothing is public before that. Only send games the user made or may share.
+
+1. Make the web build and zip it so that index.html is at the top. Send the exported build, never the source project.
+2. Send it. Values in the address must be URL-encoded:
+
+```
+curl -T my-game.zip "https://trydemoswap.com/api/ai/upload?title=My%20Game&tagline=Jump%20from%20branch%20to%20branch&tags=casual,platformer&controls=Space%20to%20jump&phone=1"
+```
+
+The answer is JSON:
+- `link`: give this to the user, in full.
+- `cover_url`: optional. Send a 16:9 JPG or PNG first: `curl -T cover.png "<cover_url>"`
+- `notes`: things to fix. Correct them and send the game again.
+- `error`: what went wrong, if it didn't work.
+
+Values:
+- `title` up to 40 characters, `tagline` up to 80. Write them in the user's language.
+- `tags`, 1 to 4 of: horror, puzzle, action, shooter, platformer, adventure, rpg, strategy, sim, racing, casual, story, single, multi, cartoon, pixel, realistic
+- `controls` and `about` are optional. `phone=1` only if it can be played by touch. `threads=1` only if the build needs SharedArrayBuffer.
+- `game_number` only to replace a game that is already there: the number in trydemoswap.com/g/1001.
+
+## Rules for the build
+
+- A .zip, or a single .html file. Up to 95 MB zipped this way, best under 50 MB. Bigger games go through https://trydemoswap.com/upload (300 MB unpacked, 1,000 files).
+- Upper and lower case in file names must match the code.
+- The game can't reach other sites or its own server. Allowed: jsDelivr, cdnjs, unpkg, jQuery, Google Fonts. Put everything else in the zip.
+- localStorage works. Pop-ups, downloads, camera and microphone don't.
+- Unity: Build Profiles, Web. Zip index.html, Build and TemplateData. HDRP can't run on the web.
+- Godot 4: Compatibility renderer, Web preset, file name index.html, Thread Support off. C# projects can't be exported to the web yet.
+- Phaser, three.js and others: run the build, zip what is inside dist.
+
+## MCP
+
+Address: https://trydemoswap.com/mcp (Streamable HTTP, no sign-in). Tools: `upload_rules`, `upload_game`.
+
+## More
+
+- [Upload format](https://trydemoswap.com/format): every rule and export step
+- [Set up ChatGPT, Claude and others](https://trydemoswap.com/ai)
+- [Upload agreement](https://trydemoswap.com/terms)

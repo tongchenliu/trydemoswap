@@ -51,6 +51,11 @@ const STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS uploads (
      build TEXT PRIMARY KEY, game_id INTEGER NOT NULL, files INTEGER NOT NULL DEFAULT 0,
      bytes INTEGER NOT NULL DEFAULT 0, live INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`,
+  // Games handed in by a developer's AI, waiting for the developer to look at them. `id` is a hash of the
+  // secret in the link; the file sits in storage under draft/<id>/ for two days at most.
+  `CREATE TABLE IF NOT EXISTS drafts (
+     id TEXT PRIMARY KEY, kind TEXT NOT NULL, bytes INTEGER NOT NULL DEFAULT 0, cover INTEGER NOT NULL DEFAULT 0,
+     data TEXT NOT NULL, created_at INTEGER NOT NULL)`,
   // One row per person per game per day.
   `CREATE TABLE IF NOT EXISTS plays (
      game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE, day TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (game_id, day, who))`,

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let your AI upload it | DemoSwap</title>
+<meta name="description" content="Give ChatGPT, Claude or Cursor one address and it can send your web game to DemoSwap. You check it and press publish.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body data-page="ai">
+<header class="bar"><a class="logo" href="/"><svg aria-hidden="true" height="30" viewBox="0 0 119.0 83.0"><path d="M17,11 L49.8,11.0 L58.20,22.33 L49.80,33.67 L58.20,45.00 L49.80,56.33 L58.20,67.67 L49.80,79.00 L17,79 A13,13 0 0 1 4,66 L4,52.5 A7.5,7.5 0 0 0 4,37.5 L4,24 A13,13 0 0 1 17,11 Z" fill="#F4B526"/><path d="M56.80,4.00 L102,4 A13,13 0 0 1 115,17 L115,30.5 A7.5,7.5 0 0 0 115,45.5 L115,59 A13,13 0 0 1 102,72 L56.80,72.00 L65.20,60.67 L56.80,49.33 L65.20,38.00 L56.80,26.67 L65.20,15.33 L56.80,4.00 Z" fill="#15213B"/><path d="M21.50,32.50 L43.50,45.00 L21.50,57.50 Z" fill="#15213B" stroke="#15213B" stroke-width="5" stroke-linejoin="round"/><g transform="rotate(-40 89 38.0)" fill="none" stroke="#F4B526" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="38.0" r="7.5"/><path d="M85.5,38.0 H106 M100,38.0 v6.5 M106,38.0 v5"/></g></svg>DemoSwap</a><button class="lang" id="lang" type="button">中文</button></header>
+<main class="fmt">
+  <div data-lang="en"><h1>Let your AI upload it</h1><p class="sub">Made your game with ChatGPT, Claude or Cursor? It can send the game here by itself. You get a link, look the game over and press publish.</p>
+    <h2>The address to give it</h2><div class="addr"><code>https://trydemoswap.com/mcp</code><button class="btn line small" type="button" data-copy="https://trydemoswap.com/mcp" data-t="p_copy">Copy link</button></div>
+    <h2>ChatGPT</h2><p>You need the website on a computer, and a plan that has Developer mode. OpenAI lists Plus, Pro, Business, Enterprise and Edu.</p><ol>
+      <li>Open Settings in ChatGPT and turn on Developer mode.</li>
+      <li>Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener">chatgpt.com/plugins</a>, press the plus button and choose Add custom MCP server.</li>
+      <li>Name it DemoSwap, paste the address above and choose No authentication. Save it.</li>
+      <li>Start a new chat, turn on DemoSwap, attach your .zip or use the game you just made together, and say: "Upload this game to DemoSwap."</li></ol>
+    <h2>Claude</h2><ol>
+      <li>In Claude's settings, open Connectors and add a custom connector.</li>
+      <li>Name it DemoSwap and paste the address above.</li>
+      <li>In a new chat, say: "Upload this game to DemoSwap."</li></ol>
+    <h2>Claude Code, Codex, Cursor</h2><p>Nothing to set up. Open your project and say:</p><div class="addr"><code>Read https://trydemoswap.com/llms.txt and upload my game to DemoSwap.</code><button class="btn line small" type="button" data-copy="Read https://trydemoswap.com/llms.txt and upload my game to DemoSwap." data-t="a_copy">Copy</button></div>
+    <h2>What the AI can and can't do</h2><p>It can drop off a game and nothing else. It never gets your password or your account, and it can't publish, change or delete anything. The link it gives you works for 2 days. Keep it to yourself until you've published.</p>
+    <p style="margin-top:32px"><a class="btn" style="display:inline-flex;width:auto" href="/upload">Upload it yourself</a></p></div>
+  <div data-lang="zh" hidden><h1>让 AI 帮你上传</h1><p class="sub">游戏是用 ChatGPT、Claude 或 Cursor 做的？让它自己传过来。它会给你一个链接，你打开看一眼，再点发布。</p>
+    <h2>把这个地址给它</h2><div class="addr"><code>https://trydemoswap.com/mcp</code><button class="btn line small" type="button" data-copy="https://trydemoswap.com/mcp" data-t="p_copy">复制链接</button></div>
+    <h2>ChatGPT</h2><p>要用电脑上的网页版，而且套餐里要有开发者模式（Developer mode）。OpenAI 写的是 Plus、Pro、Business、Enterprise 和 Edu。</p><ol>
+      <li>打开 ChatGPT 的设置，把开发者模式打开。</li>
+      <li>打开 <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener">chatgpt.com/plugins</a>，点加号，选 Add custom MCP server。</li>
+      <li>名字写 DemoSwap，粘贴上面的地址，验证方式选 No authentication，保存。</li>
+      <li>开一个新对话，打开 DemoSwap，附上你的 .zip，或者直接用你们刚做好的游戏，说："把这个游戏传到 DemoSwap。"</li></ol>
+    <h2>Claude</h2><ol>
+      <li>在 Claude 的设置里打开连接器（Connectors），添加一个自定义连接器。</li>
+      <li>名字写 DemoSwap，粘贴上面的地址。</li>
+      <li>开一个新对话，说："把这个游戏传到 DemoSwap。"</li></ol>
+    <h2>Claude Code、Codex、Cursor</h2><p>不用设置。打开你的项目，直接说：</p><div class="addr"><code>读一下 https://trydemoswap.com/llms.txt ，把我的游戏传到 DemoSwap。</code><button class="btn line small" type="button" data-copy="读一下 https://trydemoswap.com/llms.txt ，把我的游戏传到 DemoSwap。" data-t="a_copy">复制</button></div>
+    <h2>AI 能做什么，不能做什么</h2><p>它只能把游戏送过来。它拿不到你的密码和账号，也不能替你发布、修改或删除。它给你的链接两天内有效，发布之前别转给别人。</p>
+    <p style="margin-top:32px"><a class="btn" style="display:inline-flex;width:auto" href="/upload">自己上传</a></p></div>
+</main>
+<footer><a href="/" data-t="home">Home</a> &nbsp; <a href="/feedback" data-t="f_feedback">Feedback</a> &nbsp; <a href="/privacy" data-t="f_privacy">Privacy</a></footer>
+<script src="/games.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

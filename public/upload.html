@@ -16,13 +16,14 @@
     <div>
       <h1 id="upTitle" data-t="u_title">Upload your game</h1>
       <p class="sub" data-t="u_sub"></p>
+      <p class="msg good" id="sent" role="status" hidden></p>
       <p class="msg" id="msg" role="alert" hidden></p>
       <div id="gate" hidden><p id="gateText" style="margin:0 0 16px;font-weight:600"></p><div class="gate" id="gateLinks"></div></div>
       <form id="form" novalidate hidden>
         <div class="field"><span class="lab" data-t="u_zip"></span>
           <label class="drop" id="drop"><input type="file" id="zip" accept=".zip,.html,application/zip"><b id="zipName" data-t="u_pick"></b><span id="zipNote" data-t="u_pick_s"></span></label>
           <div class="checks" id="checks" role="status" hidden></div>
-          <p class="help"><a class="link" href="/format" target="_blank" data-t="u_how"></a></p></div>
+          <p class="help"><a class="link" href="/format" target="_blank" data-t="u_how"></a><br><a class="link" href="/ai" data-t="u_ai"></a></p></div>
         <div class="field"><label for="title" data-t="u_name"></label><input id="title" maxlength="60" autocomplete="off"></div>
         <div class="field"><label for="tagline" data-t="u_tag"></label><input id="tagline" maxlength="120" autocomplete="off"></div>
         <fieldset class="field"><legend data-t="u_tags"></legend><div class="chips" id="tags"></div></fieldset>

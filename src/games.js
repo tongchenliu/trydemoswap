@@ -4,7 +4,7 @@ import { Fail, DAY, now, json, body, checkOrigin, str, ipOf, tooMany, hit, curre
 import { random, sha256 } from "./crypto.js";
 
 const MB = 1048576;
-export const LIMITS = { games: 5, files: 1000, piece: 60 * MB, build: 300 * MB, image: 1.5 * MB, all: 9000 * MB }; // storage is free up to 10 GB
+export const LIMITS = { games: 5, files: 1000, piece: 60 * MB, build: 300 * MB, image: 1.5 * MB, all: 8000 * MB }; // storage is free up to 10 GB, and drafts from AIs (src/ai.js) may use some of it
 export const TAGS = ["horror", "puzzle", "action", "shooter", "platformer", "adventure", "rpg", "strategy", "sim", "racing", "casual", "story", "single", "multi", "cartoon", "pixel", "realistic"];
 const REASONS = ["stolen", "unsafe", "adult", "broken", "other"];
 const BLOCKED = /\.(exe|msi|dll|com|scr|bat|cmd|ps1|vbs|lnk|reg|jar|apk|aab|ipa|dmg|pkg|app|deb|rpm|sh|iso|hta)$/i;

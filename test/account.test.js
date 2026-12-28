@@ -16,7 +16,7 @@ beforeEach(async () => {
   mails = []; steamSays = "ns:x\nis_valid:true\n"; google = null;
   env = { DB: proxy.env.DB, RESEND_API_KEY: "test", GAMES: store, PLAY_ORIGIN: "https://*.trydemoswap.com" };
   await worker.fetch(new Request(O + "/api/me"), env, ctx);
-  await env.DB.batch(["messages", "throttle", "codes", "users", "settings", "uploads"].map((t) => env.DB.prepare("DELETE FROM " + t)));
+  await env.DB.batch(["messages", "throttle", "codes", "users", "settings", "uploads", "drafts"].map((t) => env.DB.prepare("DELETE FROM " + t)));
   globalThis.fetch = async (u, o) => {
     u = String(u);
     if (u.includes("api.resend.com")) { mails.push(JSON.parse(o.body)); return new Response("{}"); }
@@ -291,4 +291,102 @@ test("plays are counted once a day, reports reach the owner, takedown removes th
   const at = (await p.go(go)).body.play; assert.match(at, /\/\/t/); const f = await open(at); assert.equal(f.headers.get("Cross-Origin-Embedder-Policy"), "require-corp"); await f.body.cancel();
   await o.go(go + "/takedown", { on: true }); assert.equal((await p.go(go)).status, 404); assert.equal((await open(at)).status, 404); assert.equal((await b.go(go + "/start", { files: 1, bytes: 1 })).body.error, "removed");
   await o.go(go + "/takedown", { on: false }); assert.equal((await b.go(go + "/start", { files: 1, bytes: 1 })).status, 200); await b.go(go + "/delete", { confirm: true });
+});
+
+/* ---------- an AI hands in a game ---------- */
+const rpc = async (method, params, { headers = {}, id = 1 } = {}) => {
+  const r = await worker.fetch(new Request(O + "/mcp", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "CF-Connecting-IP": "9.9.9.9", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", ...(id !== null && { id }), method, ...(params && { params }) }) }), env, ctx);
+  const text = await r.text(); return { status: r.status, body: text ? JSON.parse(text) : null };
+};
+const M = "io.modelcontextprotocol/", meta = { [M + "protocolVersion"]: "2026-07-28", [M + "clientCapabilities"]: {} };
+const send = async (args) => (await rpc("tools/call", { name: "upload_game", arguments: { title: "Lemur Leap", tagline: "Jump", tags: ["casual"], ...args } })).body.result;
+const page = [{ path: "index.html", content: "<!doctype html><script src=\"game.js\"></script>" }, { path: "game.js", content: "let a = 1;" }];
+const secretOf = (r) => new URL(r.structuredContent.link).searchParams.get("draft");
+const zipOf = (names) => { // stored, empty files
+  const parts = [], dir = []; let at = 0;
+  for (const n of names) { const b = Buffer.from(n), l = Buffer.alloc(30), c = Buffer.alloc(46); l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(b.length, 26); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(b.length, 28); c.writeUInt32LE(at, 42); parts.push(l, b); dir.push(c, b); at += 30 + b.length; }
+  const d = Buffer.concat(dir), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(names.length, 8); e.writeUInt16LE(names.length, 10); e.writeUInt32LE(d.length, 12); e.writeUInt32LE(at, 16);
+  return Buffer.concat([...parts, d, e]);
+};
+
+test("MCP works for today's clients and for older ones", async () => {
+  const hello = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
+  assert.equal(hello.body.result.protocolVersion, "2025-06-18"); assert.ok(hello.body.result.capabilities.tools); assert.ok(hello.body.result.instructions.length <= 512, "the part ChatGPT reads: " + hello.body.result.instructions.length);
+  assert.equal((await rpc("notifications/initialized", undefined, { id: null })).status, 202);
+  const old = await rpc("tools/list", undefined, { headers: { "MCP-Protocol-Version": "2025-06-18" } });
+  assert.deepEqual(old.body.result.tools.map((t) => t.name), ["upload_rules", "upload_game"]); assert.equal(old.body.result.resultType, undefined);
+  const h = { "MCP-Protocol-Version": "2026-07-28" };
+  const found = (await rpc("server/discover", { _meta: meta }, { headers: { ...h, "Mcp-Method": "server/discover" } })).body.result;
+  assert.equal(found.resultType, "complete"); assert.equal(found.supportedVersions[0], "2026-07-28"); assert.ok(found.ttlMs > 0);
+  const list = (await rpc("tools/list", { _meta: meta }, { headers: { ...h, "Mcp-Method": "tools/list" } })).body.result;
+  assert.equal(list.cacheScope, "public"); assert.equal(list.tools.length, 2);
+  const rules = await rpc("tools/call", { name: "upload_rules", _meta: meta }, { headers: { ...h, "Mcp-Method": "tools/call", "Mcp-Name": "upload_rules" } });
+  assert.match(rules.body.result.content[0].text, /index\.html/);
+  let r = await rpc("tools/call", { name: "upload_rules", _meta: meta }, { headers: { ...h, "Mcp-Method": "tools/call", "Mcp-Name": "upload_game" } }); assert.equal(r.status, 400); assert.equal(r.body.error.code, -32020);
+  r = await rpc("tools/list", { _meta: { ...meta, [M + "protocolVersion"]: "1999-01-01" } }, { headers: { "MCP-Protocol-Version": "1999-01-01", "Mcp-Method": "tools/list" } }); assert.equal(r.status, 400); assert.equal(r.body.error.code, -32022); assert.ok(r.body.error.data.supported.includes("2025-11-25"));
+  r = await rpc("resources/list", { _meta: meta }, { headers: { ...h, "Mcp-Method": "resources/list" } }); assert.equal(r.status, 404); assert.equal(r.body.error.code, -32601);
+  const get = (accept) => worker.fetch(new Request(O + "/mcp", { headers: { Accept: accept } }), env, ctx);
+  assert.equal((await get("text/event-stream")).status, 405); assert.equal((await get("text/html")).headers.get("Location"), O + "/ai");
+});
+
+test("an AI can only leave a draft: the developer signs in and publishes", async () => {
+  const r = await send({ files: page, controls: "Space", phone: true });
+  assert.equal(r.isError, undefined); assert.match(r.content[0].text, /https:\/\/trydemoswap\.com\/upload\?draft=[\w-]{24}/); assert.deepEqual(r.structuredContent.problems, []);
+  const s = secretOf(r);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM games").first()).n, 0, "nothing is published");
+  assert.ok(!JSON.stringify((await env.DB.prepare("SELECT * FROM drafts").all()).results).includes(s), "the secret isn't stored");
+  const b = new Browser();
+  assert.equal((await b.go("/api/drafts/" + s)).status, 401);
+  await b.join("a@ex.com");
+  const d = (await b.go("/api/drafts/" + s)).body;
+  assert.equal(d.kind, "files"); assert.equal(d.title, "Lemur Leap"); assert.equal(d.phone, true); assert.deepEqual(d.tags, ["casual"]); assert.equal(d.game, null);
+  assert.equal((await b.go("/api/drafts/" + s + "/game")).status, 403, "can't be used as a download link");
+  assert.deepEqual((await b.go("/api/drafts/" + s + "/game", undefined, { "X-DS": "1" })).body, page);
+  assert.equal((await b.go("/api/drafts/" + "x".repeat(24))).body.error, "no_draft");
+  assert.equal((await b.go("/api/drafts/" + s + "/done", {})).status, 200);
+  assert.equal((await b.go("/api/drafts/" + s)).status, 404); assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM drafts").first()).n, 0);
+});
+
+test("an AI is told what's wrong and what's missing", async () => {
+  const says = async (args, re) => { const r = await send(args); assert.equal(r.isError, true, JSON.stringify(r)); assert.match(r.content[0].text, re); };
+  await says({}, /Nothing to upload/);
+  await says({ files: page, zip_url: "https://ex.com/a.zip" }, /one way only/);
+  await says({ files: [{ path: "main.js", content: "" }] }, /no \.html/);
+  await says({ files: [...page, { path: "run.exe", content: "" }] }, /run\.exe/);
+  await says({ files: [...page, { path: "../up.js", content: "" }] }, /isn't accepted/);
+  await says({ files: [...page, { path: "project.godot", content: "" }] }, /source project/);
+  await says({ files: page, title: " " }, /title/);
+  for (const u of ["http://ex.com/a.zip", "https://trydemoswap.com/mcp", "https://play.trydemoswap.com/x", "https://ex.com:8443/a", "file:///etc/passwd", "nope"]) await says({ zip_url: u }, /link/);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM drafts").first()).n, 0, "nothing is left behind");
+  const r = await send({ files: [{ path: "game/index.html", content: '<img src="Hero.png"><script src="https://evil.example/x.js"></script><script src="https://unpkg.com/three"></script><img src="ok.png">' }, { path: "game/ok.png", content: "aGk=", encoding: "base64" }] });
+  assert.equal(r.structuredContent.problems.length, 2); assert.match(r.structuredContent.problems.join(), /Hero\.png/); assert.match(r.structuredContent.problems.join(), /evil\.example/);
+});
+
+test("an AI can send a zip by link or by address, with a cover", async () => {
+  const good = zipOf(["game/index.html", "game/a.js", "__MACOSX/x"]), png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(40)]), was = globalThis.fetch;
+  const at = { "https://files.example/good.zip": good, "https://files.example/win.zip": zipOf(["Game.exe", "Data/a.dll"]), "https://files.example/src.zip": zipOf(["project.godot", "index.html"]), "https://files.example/x.rar": Buffer.from("Rar!....."), "https://files.example/one.html": Buffer.from("<!DOCTYPE html><canvas></canvas>"), "https://files.example/c.png": png, "https://files.example/cut.zip": good.subarray(0, 60) };
+  globalThis.fetch = async (u, o) => (at[u] ? new Response(at[u], { headers: { "Content-Length": String(at[u].length) } }) : String(u).startsWith("https://files.") ? new Response("no", { status: 404 }) : was(u, o));
+  const zip = (n) => ({ zip: { download_url: "https://files.example/" + n, file_id: "f1" } });
+  let r = await send({ ...zip("good.zip"), cover: { download_url: "https://files.example/c.png", file_id: "f2" }, game_number: 1002 });
+  assert.equal(r.structuredContent.files, 2, JSON.stringify(r));
+  const b = new Browser(); await b.join("a@ex.com");
+  let d = (await b.go("/api/drafts/" + secretOf(r))).body; assert.equal(d.kind, "zip"); assert.equal(d.cover, true); assert.equal(d.game, 1002);
+  r = await send({ zip_url: "https://files.example/one.html" }); assert.equal((await b.go("/api/drafts/" + secretOf(r))).body.kind, "html");
+  for (const [n, re] of [["win.zip", /Windows/], ["src.zip", /source project/], ["x.rar", /isn't a \.zip/], ["cut.zip", /damaged/], ["gone.zip", /404/]]) { const e = await send(zip(n)); assert.equal(e.isError, true, n); assert.match(e.content[0].text, re); }
+  r = await send({ ...zip("good.zip"), cover: { download_url: "https://files.example/good.zip", file_id: "f2" } }); assert.match(r.structuredContent.problems[0], /cover/); // a bad cover doesn't stop the game
+  // the plain address for coding tools
+  const curl = async (path, body) => { const x = await worker.fetch(new Request(O + path, { method: "PUT", headers: { "Content-Length": String(body.length), "CF-Connecting-IP": "8.8.8.8" }, body }), env, ctx); return { status: x.status, body: await x.json() }; };
+  const u = await curl("/api/ai/upload?title=My%20Game&tagline=Go&tags=puzzle,nonsense,pixel&phone=1", good); assert.equal(u.status, 200, JSON.stringify(u.body));
+  assert.equal((await curl(new URL(u.body.cover_url).pathname, png)).status, 200); assert.equal((await curl(new URL(u.body.cover_url).pathname, png)).status, 404, "one cover per draft");
+  d = (await b.go("/api/drafts/" + new URL(u.body.link).searchParams.get("draft"))).body; assert.deepEqual(d.tags, ["puzzle", "pixel"]); assert.equal(d.cover, true); assert.equal(d.title, "My Game");
+  assert.equal((await curl("/api/ai/upload?title=x", Buffer.from("hello"))).status, 400); assert.equal((await curl("/api/ai/cover/short", png)).status, 404);
+});
+
+test("forgotten drafts are thrown away, and there's a daily limit", async () => {
+  const s = secretOf(await send({ files: page }));
+  await env.DB.prepare("UPDATE drafts SET created_at=created_at-?").bind(2 * 86400 + 5).run();
+  const b = new Browser(); await b.join("a@ex.com"); assert.equal((await b.go("/api/drafts/" + s)).status, 404);
+  const id = (await env.DB.prepare("SELECT id FROM drafts").first()).id; assert.ok(await proxy.env.GAMES.head(`draft/${id}/game`));
+  await worker.scheduled({}, env); assert.equal(await proxy.env.GAMES.head(`draft/${id}/game`), null); assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM drafts").first()).n, 0);
+  let last; for (let i = 0; i < 61; i++) last = await send({ files: page }); assert.equal(last.isError, true); assert.match(last.content[0].text, /Too many/);
 });

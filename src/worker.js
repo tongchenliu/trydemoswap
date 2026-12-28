@@ -2,6 +2,7 @@ import { ready } from "./schema.js";
 import { mailOn, sendMail, codeMail, noteMail } from "./mail.js";
 import { SESSION, FLOW, DAY, TOPICS, now, Fail, cookie, readCookie, json, redirect, body, str, cleanName, cleanEmail, cleanKey, ipOf, tooMany, hit, startSession, currentUser, mustUser, isAdmin } from "./base.js";
 import { games, gamePage, image, removeAll } from "./games.js";
+import { ai, mcp, sweep } from "./ai.js";
 import { b64u, unb64u, random, sha256, sameText, hashKey, assetKey } from "./crypto.js";
 
 const PRIVACY = "2026-12-28"; // change together with the date on public/privacy.html
@@ -348,15 +349,17 @@ async function clip(req, env) {
 const POST = { "/api/signup": signup, "/api/signup/verify": signupVerify, "/api/reset": reset, "/api/reset/verify": resetVerify, "/api/login": login, "/api/logout": logout, "/api/profile": saveProfile, "/api/delete-account": deleteAccount, "/api/feedback": feedback, "/api/stats/share": shareStats, "/api/assets/key": unlockAsset };
 
 export default {
+  async scheduled(event, env) { await ready(env.DB); if (env.GAMES) await sweep(env); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
     if (path.startsWith("/clips/") && (req.method === "GET" || req.method === "HEAD")) return clip(req, env);
     if (path.startsWith("/img/")) return image(req, url, env);
-    if (!/^\/(api|auth|g)\//.test(path)) return env.ASSETS.fetch(req);
+    if (!/^\/(api|auth|g)\/|^\/mcp$/.test(path)) return env.ASSETS.fetch(req);
     try {
       await ready(env.DB);
       if (req.method === "POST" && POST[path]) return await POST[path](req, url, env, ctx);
-      const g = path.startsWith("/api/") && (await games(req, url, env, ctx));
+      if (path === "/mcp") return await mcp(req, url, env);
+      const g = path.startsWith("/api/") && ((await games(req, url, env, ctx)) || (await ai(req, url, env)));
       if (g) return g;
       if (path.startsWith("/g/")) return await gamePage(req, url, env);
       if (req.method === "GET") {

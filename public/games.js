@@ -10,7 +10,8 @@
       tag_horror: "Horror", tag_puzzle: "Puzzle", tag_action: "Action", tag_shooter: "Shooter", tag_platformer: "Platformer", tag_adventure: "Adventure", tag_rpg: "RPG", tag_strategy: "Strategy", tag_sim: "Simulation", tag_racing: "Racing", tag_casual: "Casual", tag_story: "Story", tag_single: "Single-player", tag_multi: "Multiplayer", tag_cartoon: "Cartoon", tag_pixel: "Pixel art", tag_realistic: "Realistic",
       u_title: "Upload your game", u_title2: "Edit your game", u_sub: "Players try it right on the page, with nothing to install. It's free and goes live as soon as it's uploaded.",
       u_zip: "Game file", u_pick: "Choose a .zip, or drop it here", u_pick_s: "The web build of your game with index.html inside, up to 300 MB", u_pick2: "Choose a new .zip to replace the current version", u_pick2_s: "Leave this empty to keep the version that's live", u_ready: "{n} files, {mb} MB. Ready to upload.",
-      u_how: "What goes in the zip? Steps for Unity, Godot and others",
+      u_how: "What goes in the zip? Steps for Unity, Godot and others", u_ai: "Made it with AI? Let your AI send it here",
+      a_copy: "Copy", a_copied: "Copied", a_here: "Your AI sent this game. It isn't public yet. Look it over, tick the last box, then press the button at the bottom.", a_new: "Your AI sent a new version of this game. Players still get the old one until you press the button at the bottom.", a_get: "Getting the game your AI sent…", a_signin: "Your AI sent a game. Sign in and you'll come straight back to it.", a_cover: "Made from the name. Click to use your own picture", e_no_draft: "This link has expired or was already used. Ask your AI to send the game again, or choose the file yourself.",
       c_none: "Checked. No problems found.", c_title: "Checked. Please look at this before you upload:", c_case: "Upper and lower case don't match: the code asks for \"{a}\", but the file is called \"{b}\". It won't load.", c_missing: "\"{a}\" is used in {b} but isn't in the zip.", c_outside: "It loads something from {a}. Other sites are blocked here, so put that file in the zip.", c_online: "It seems to use an online server. That can't connect here yet.", c_heavy: "Players download about {a} MB before they can start. Under 50 MB is best, or many will leave.", c_maps: "We left out {a} source map files (.map). They would show your source code to players.", c_more: "and {a} more like this",
       u_name: "Name", u_tag: "One line about it", u_tags: "Type (pick 1 to 4)", u_cover: "Cover", u_cover_s: "Choose a picture, 16:9 looks best", u_cover_c: "Change picture", u_shots: "Screenshots (up to 4, optional)", u_shots_b: "Choose pictures", u_about: "About the game (optional)", u_controls: "Controls (optional)",
       u_who: "Who can play", v_public: "Everyone", v_public_s: "Anyone can play it. It joins the game list when that opens.", v_link: "People with the link", v_link_s: "It isn't listed. Only people you send the link to will find it.", v_private: "Only me", v_private_s: "Try it yourself first, then open it up.",
@@ -33,7 +34,8 @@
       tag_horror: "恐怖", tag_puzzle: "解谜", tag_action: "动作", tag_shooter: "射击", tag_platformer: "平台跳跃", tag_adventure: "冒险", tag_rpg: "角色扮演", tag_strategy: "策略", tag_sim: "模拟经营", tag_racing: "竞速", tag_casual: "休闲", tag_story: "剧情", tag_single: "单人", tag_multi: "多人", tag_cartoon: "卡通", tag_pixel: "像素", tag_realistic: "写实",
       u_title: "上传你的游戏", u_title2: "修改游戏", u_sub: "玩家在网页里点开就能玩，不用安装。免费，传完马上上线。",
       u_zip: "游戏文件", u_pick: "选一个 .zip，或者拖到这里", u_pick_s: "游戏的网页版，里面要有 index.html，最大 300 MB", u_pick2: "选一个新的 .zip，换掉现在的版本", u_pick2_s: "不选就保留现在的版本", u_ready: "{n} 个文件，{mb} MB，可以上传。",
-      u_how: "压缩包里要放什么？看 Unity、Godot 等怎么导出",
+      u_how: "压缩包里要放什么？看 Unity、Godot 等怎么导出", u_ai: "用 AI 做的？让它直接传过来",
+      a_copy: "复制", a_copied: "已复制", a_here: "你的 AI 把游戏送到了，现在还没公开。看一遍，勾上最后一格，再点最下面的按钮。", a_new: "你的 AI 送来了这款游戏的新版本。点最下面的按钮之前，玩家玩到的还是旧版。", a_get: "正在取你的 AI 送来的游戏…", a_signin: "你的 AI 送来了一款游戏。先登录，登录完会直接回到这里。", a_cover: "先用名字做了一张，点这里换成你自己的图", e_no_draft: "这个链接过期了，或者已经用过了。让你的 AI 再传一次，或者自己选文件。",
       c_none: "检查完了，没发现问题。", c_title: "检查完了，上传前先看一下：", c_case: "大小写对不上：代码里写的是\"{a}\"，文件其实叫\"{b}\"，这样会加载不出来。", c_missing: "{b} 里用到了\"{a}\"，但压缩包里没有这个文件。", c_outside: "它要从 {a} 加载东西。我们这里会拦住外部网站，请把那个文件放进压缩包。", c_online: "它好像要连自己的服务器，暂时还连不上。", c_heavy: "玩家要先下载大约 {a} MB 才能开始。最好在 50 MB 以内，不然很多人会等不及。", c_maps: "已经帮你去掉 {a} 个源码映射文件（.map），它们会让玩家看到你的源代码。", c_more: "还有 {a} 处类似的问题",
       u_name: "游戏名字", u_tag: "一句话介绍", u_tags: "类别（选 1 到 4 个）", u_cover: "封面", u_cover_s: "选一张图，16:9 的横图最好看", u_cover_c: "换一张", u_shots: "截图（最多 4 张，可不传）", u_shots_b: "选图片", u_about: "详细介绍（可不填）", u_controls: "怎么操作（可不填）",
       u_who: "谁能玩", v_public: "所有人", v_public_s: "谁都能玩。游戏大厅开放后，也会出现在里面。", v_link: "拿到链接的人", v_link_s: "不会出现在列表里，只有你发了链接的人才能找到。", v_private: "只有我自己", v_private_s: "先自己试一遍，再开放给别人。",
@@ -73,6 +75,20 @@
       if (f.method !== 0 && f.method !== 8) throw new Error("zip_bad");
       all.push(f);
     }
+    return arrange(all, async function (f) {
+      var h = new DataView(await file.slice(f.at, f.at + 30).arrayBuffer()); if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw new Error("zip_bad");
+      var from = f.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(from, from + f.packed), b = raw;
+      if (f.method === 8) { try { b = await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob(); } catch (e) { throw new Error("zip_bad"); } }
+      if (b.size !== f.size) throw new Error("zip_bad");
+      return b;
+    });
+  }
+  // A game an AI wrote out as text files.
+  function readFiles(list) {
+    return arrange(list.map(function (f) { var b = new Blob([f.encoding === "base64" ? Uint8Array.from(atob(f.content.replace(/\s+/g, "")), function (c) { return c.charCodeAt(0); }) : f.content]); return { path: f.path, size: b.size, packed: b.size, blob: b }; }), async function (f) { return f.blob; });
+  }
+  // Finds the first page, drops the folder around it and anything that shouldn't be sent.
+  async function arrange(all, open) {
     if (all.some(function (f) { return /\.uproject$|(^|\/)project\.godot$|(^|\/)ProjectSettings\/|\.(unity|blend|cs|cpp|uasset)$/i.test(f.path); })) throw new Error("is_project");
     var depth = function (f) { return f.path.split("/").length; }, pages = all.filter(function (f) { return /\.html?$/i.test(f.path); }).sort(function (a, b) { return depth(a) - depth(b); });
     var main = pages.filter(function (f) { return /(^|\/)index\.html?$/i.test(f.path); })[0];
@@ -86,14 +102,7 @@
     if (all.some(function (f) { return /\.(exe|msi|dll|com|scr|bat|cmd|ps1|vbs|lnk|reg|jar|apk|aab|ipa|dmg|pkg|app|deb|rpm|sh|iso|hta)$/i.test(f.path) || f.path.length > 240; })) throw new Error("bad_file");
     if (all.length > MAX.files) throw new Error("too_many_files");
     if (bytes > MAX.build) throw new Error("too_big");
-    var zip = { files: all, bytes: bytes, maps: maps };
-    zip.open = async function (f) {
-      var h = new DataView(await file.slice(f.at, f.at + 30).arrayBuffer()); if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw new Error("zip_bad");
-      var from = f.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(from, from + f.packed), b = raw;
-      if (f.method === 8) { try { b = await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob(); } catch (e) { throw new Error("zip_bad"); } }
-      if (b.size !== f.size) throw new Error("zip_bad");
-      return b;
-    };
+    var zip = { files: all, bytes: bytes, maps: maps, open: open };
     var html = await (await zip.open(main)).text(); zip.threads = /"?ensureCrossOriginIsolationHeaders"?\s*:\s*true/.test(html);
     return zip;
   }
@@ -152,18 +161,32 @@
     if (o.size > 1.4 * MB) o = await make("image/jpeg", .6);
     return o;
   }
+  // Until the developer picks a picture: the game's name on the site's yellow.
+  function nameCover(name) {
+    var c = document.createElement("canvas"), g = c.getContext("2d"), size = 176, lines, words = name.match(/[\u2e80-\uffff]|[^\s\u2e80-\uffff]+\s*/g) || [name]; c.width = 1280; c.height = 720;
+    do { size -= 8; g.font = "800 " + size + "px 'Bricolage Grotesque Variable', system-ui, sans-serif"; lines = [""]; words.forEach(function (w) { var l = lines.length - 1; if (lines[l] && g.measureText((lines[l] + w).trim()).width > 1060) lines.push(w); else lines[l] += w; }); } while (size > 48 && (lines.length * size * 1.08 > 520 || lines.some(function (l) { return g.measureText(l.trim()).width > 1060; })));
+    g.fillStyle = "#F4B526"; g.fillRect(0, 0, 1280, 720); g.fillStyle = "#15213B"; g.textBaseline = "middle";
+    lines.forEach(function (l, i) { g.fillText(l.trim(), 110, 360 + (i - (lines.length - 1) / 2) * size * 1.08); });
+    return new Promise(function (r) { c.toBlob(r, "image/png"); });
+  }
 
   var pages = {
     upload: async function (D) {
-      var t = D.t, $ = D.$, id = Number(D.q.get("id")) || null, now = null, zip = null, cover = null, shots = [], zipErr = null;
+      var t = D.t, $ = D.$, id = Number(D.q.get("id")) || null, now = null, zip = null, cover = null, shots = [], zipErr = null, draft = null, secret = D.q.get("draft"), KEEP = "ds_draft";
+      // The link from an AI stays valid through signing in, which leaves this page for a moment.
+      function keep(v) { try { if (v) localStorage.setItem(KEEP, JSON.stringify(v)); else localStorage.removeItem(KEEP); } catch (e) { } }
+      if (secret) keep({ id: secret, at: Date.now() }); else if (!id) secret = waiting();
+      if (secret && !/^[\w-]{24}$/.test(secret)) { secret = null; keep(); D.say("no_draft"); }
       function gate(key, links) { D.onLang.push(function () { $("gateText").textContent = t(key); $("gateLinks").replaceChildren.apply($("gateLinks"), links.map(function (l, i) { var a = el("a", "btn small" + (i ? " line" : ""), t(l[0])); a.href = l[1]; return a; })); }); $("gate").hidden = false; D.paint(); }
       TAGS.forEach(function (x) { var l = el("label"), i = el("input"), s = el("span"); i.type = "checkbox"; i.value = x; s.dataset.t = "tag_" + x; l.append(i, s); $("tags").append(l); });
       D.paint();
       var me; try { me = await D.api("/api/me"); } catch (e) { D.say(e.message); return; }
       if (!me.uploads) return gate("u_off", [["u_off_b", "/feedback?topic=developer"]]);
-      if (!me.user) return gate("u_signin", [["steam", "/auth/steam?to=upload"], ["do_signup", "/signup"], ["do_login", "/login"]]);
+      if (!me.user) { if (secret) keep({ id: secret, at: Date.now(), wait: true }); return gate(secret ? "a_signin" : "u_signin", [["steam", "/auth/steam?to=upload"], ["do_signup", "/signup"], ["do_login", "/login"]]); }
       var mine = await D.api("/api/my-games");
       if (!mine.verified) return gate("u_link", [["u_link_b", "/auth/steam?link=1&to=upload"]]);
+      if (secret) try { draft = await D.api("/api/drafts/" + secret); keep({ id: secret, at: Date.now() }); } catch (e) { secret = null; keep(); D.say(e.message); }
+      if (draft && draft.game && mine.games.some(function (g) { return g.id === draft.game && !g.removed; })) id = draft.game;
       if (id) { now = mine.games.filter(function (g) { return g.id === id; })[0]; if (!now) { D.say("no_game"); return; } if (now.removed) { D.say("removed"); return; } }
       else if (mine.games.length >= mine.max) { D.say("too_many_games"); return; }
       function fill(g) {
@@ -181,15 +204,16 @@
         zip.notes.forEach(function (n) { kinds[n.k] = (kinds[n.k] || 0) + 1; if (kinds[n.k] <= 4) items.push(el("li", "", t("c_" + n.k, n))); else if (kinds[n.k] === 5) items.push(el("li", "", t("c_more", { a: zip.notes.filter(function (x) { return x.k === n.k; }).length - 4 }))); });
         $("checks").className = "checks" + (bad ? "" : " fine"); $("checks").replaceChildren(el("b", "", t(bad ? "c_title" : "c_none"))); if (bad) { var u = el("ul"); u.append.apply(u, items); $("checks").append(u); }
       });
-      $("zip").addEventListener("change", async function () {
-        var f = $("zip").files[0]; if (!f) return; zip = null; zipErr = null; $("drop").classList.remove("good"); D.say();
-        $("checks").hidden = true;
-        try { zip = await readZip(f); zip.name = f.name; zip.notes = await inspect(zip); $("drop").classList.add("good"); if (zip.threads) $("threads").checked = true; } catch (e) { zipErr = e.message; $("zip").value = ""; D.say(e.message); $("msg").scrollIntoView({ block: "center" }); }
+      async function load(name, read) {
+        zip = null; zipErr = null; $("drop").classList.remove("good"); D.say(); $("checks").hidden = true;
+        try { zip = await read(); zip.name = name; zip.notes = await inspect(zip); $("drop").classList.add("good"); if (zip.threads) $("threads").checked = true; } catch (e) { zipErr = e.message; $("zip").value = ""; D.say(e.message); $("msg").scrollIntoView({ block: "center" }); }
         D.paint();
-      });
+      }
+      $("zip").addEventListener("change", function () { var f = $("zip").files[0]; if (f) load(f.name, function () { return readZip(f); }); });
       ["dragenter", "dragover"].forEach(function (n) { $("drop").addEventListener(n, function () { $("drop").classList.add("over"); }); });
       ["dragleave", "drop"].forEach(function (n) { $("drop").addEventListener(n, function () { $("drop").classList.remove("over"); }); });
-      $("cover").addEventListener("change", async function () { var f = $("cover").files[0]; if (!f) return; try { cover = await shrink(f, 1280, 720); $("coverBox").style.backgroundImage = "url(" + URL.createObjectURL(cover) + ")"; $("coverBox").classList.add("good"); $("coverBox").querySelector("span").dataset.t = "u_cover_c"; $("coverBox").querySelector("span").textContent = t("u_cover_c"); D.say(); } catch (e) { cover = null; D.say(e.message); } });
+      async function setCover(f, label) { cover = await shrink(f, 1280, 720); var s = $("coverBox").querySelector("span"); $("coverBox").style.backgroundImage = "url(" + URL.createObjectURL(cover) + ")"; $("coverBox").classList.add("good"); s.dataset.t = label; s.textContent = t(label); }
+      $("cover").addEventListener("change", async function () { var f = $("cover").files[0]; if (!f) return; try { await setCover(f, "u_cover_c"); D.say(); } catch (e) { D.say(e.message); } });
       $("shots").addEventListener("change", async function () { try { shots = await Promise.all(Array.from($("shots").files).slice(0, 4).map(function (f) { return shrink(f, 1600); })); $("thumbs").replaceChildren.apply($("thumbs"), shots.map(function (b) { return pic(URL.createObjectURL(b)); })); D.say(); } catch (e) { shots = []; D.say(e.message); } });
       function step(key, p) { $("prog").hidden = false; $("progText").textContent = t(key, { p: p }); if (p !== undefined) $("fill").style.width = p + "%"; }
       var busy = false; window.addEventListener("beforeunload", function (e) { if (busy) e.preventDefault(); });
@@ -231,9 +255,25 @@
             }));
             step("up_done", 100); await D.api(base + "/publish", { build: build });
           }
+          if (draft) { keep(); try { await D.api("/api/drafts/" + secret + "/done", {}); } catch (e) { } }
           busy = false; location.href = "/g/" + id;
         } catch (e) { busy = false; $("prog").hidden = true; $("msg").scrollIntoView({ block: "center" }); throw e; }
       });
+      if (draft) {
+        $("sent").dataset.t = now ? "a_new" : "a_here"; $("sent").hidden = false; $("zipName").textContent = t("a_get"); $("zipNote").textContent = "";
+        if (!now) { $("title").value = draft.title; $("tagline").value = draft.tagline; $("about").value = draft.about; $("controls").value = draft.controls; $("phone").checked = draft.phone; $("tags").querySelectorAll("input").forEach(function (i) { i.checked = draft.tags.indexOf(i.value) >= 0; }); }
+        $("threads").checked = draft.threads;
+        var bring = async function (what) { var r = await fetch("/api/drafts/" + secret + "/" + what, { headers: { "X-DS": "1" } }); if (!r.ok) throw new Error("no_draft"); return r.blob(); };
+        await load(draft.title || "game", async function () { var b = await bring("game"); if (draft.kind === "files") return readFiles(JSON.parse(await b.text())); b.name = draft.kind === "html" ? "index.html" : "game.zip"; return readZip(b); });
+        try { if (draft.cover) await setCover(await bring("cover"), "u_cover_c"); else if (!now) { if (document.fonts) await document.fonts.load("800 100px 'Bricolage Grotesque Variable'").catch(function () { }); await setCover(await nameCover(draft.title || "Demo"), "a_cover"); } } catch (e) { }
+        D.paint();
+      }
+    },
+
+    ai: async function (D) {
+      document.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", async function () {
+        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = D.t("a_copied"); setTimeout(function () { b.textContent = D.t(b.dataset.t); }, 2500); } catch (e) { prompt("", b.dataset.copy); }
+      }); });
     },
 
     game: async function (D) {
@@ -271,10 +311,13 @@
       $("down").addEventListener("click", async function () { try { await D.api("/api/games/" + g.id + "/takedown", { on: true }); location.reload(); } catch (e) { D.say(e.message); } });
     }
   };
+  // A game an AI handed in less than an hour ago that hasn't been published yet.
+  function waiting(signedIn) { try { var k = JSON.parse(localStorage.getItem("ds_draft") || "null"); return k && Date.now() - k.at < 3600000 && (!signedIn || k.wait) ? k.id : null; } catch (e) { return null; } }
   window.DSpage = function (D) { if (pages[D.page]) pages[D.page](D); };
 
   /* ---------- on the account page ---------- */
   window.DSgames = async function (D) {
+    if (waiting(true)) { location.replace("/upload"); return; }
     var t = D.t, $ = D.$, list = [], asking = null, reports = null;
     function act(key, run) { var b = el("button", "link", t(key)); b.type = "button"; b.addEventListener("click", run); return b; }
     function go(key, href) { var a = el("a", "link", t(key)); a.href = href; return a; }
