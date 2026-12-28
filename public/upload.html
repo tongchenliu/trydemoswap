@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload your game | DemoSwap</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body data-page="upload">
+<header class="bar"><a class="logo" href="/"><svg aria-hidden="true" height="30" viewBox="0 0 119.0 83.0"><path d="M17,11 L49.8,11.0 L58.20,22.33 L49.80,33.67 L58.20,45.00 L49.80,56.33 L58.20,67.67 L49.80,79.00 L17,79 A13,13 0 0 1 4,66 L4,52.5 A7.5,7.5 0 0 0 4,37.5 L4,24 A13,13 0 0 1 17,11 Z" fill="#F4B526"/><path d="M56.80,4.00 L102,4 A13,13 0 0 1 115,17 L115,30.5 A7.5,7.5 0 0 0 115,45.5 L115,59 A13,13 0 0 1 102,72 L56.80,72.00 L65.20,60.67 L56.80,49.33 L65.20,38.00 L56.80,26.67 L65.20,15.33 L56.80,4.00 Z" fill="#15213B"/><path d="M21.50,32.50 L43.50,45.00 L21.50,57.50 Z" fill="#15213B" stroke="#15213B" stroke-width="5" stroke-linejoin="round"/><g transform="rotate(-40 89 38.0)" fill="none" stroke="#F4B526" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="38.0" r="7.5"/><path d="M85.5,38.0 H106 M100,38.0 v6.5 M106,38.0 v5"/></g></svg>DemoSwap</a><button class="lang" id="lang" type="button">中文</button></header>
+<main>
+  <div class="up">
+    <div>
+      <h1 id="upTitle" data-t="u_title">Upload your game</h1>
+      <p class="sub" data-t="u_sub"></p>
+      <p class="msg" id="msg" role="alert" hidden></p>
+      <div id="gate" hidden><p id="gateText" style="margin:0 0 16px;font-weight:600"></p><div class="gate" id="gateLinks"></div></div>
+      <form id="form" novalidate hidden>
+        <div class="field"><span class="lab" data-t="u_zip"></span>
+          <label class="drop" id="drop"><input type="file" id="zip" accept=".zip,.html,application/zip"><b id="zipName" data-t="u_pick"></b><span id="zipNote" data-t="u_pick_s"></span></label>
+          <div class="checks" id="checks" role="status" hidden></div>
+          <p class="help"><a class="link" href="/format" target="_blank" data-t="u_how"></a></p></div>
+        <div class="field"><label for="title" data-t="u_name"></label><input id="title" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="tagline" data-t="u_tag"></label><input id="tagline" maxlength="120" autocomplete="off"></div>
+        <fieldset class="field"><legend data-t="u_tags"></legend><div class="chips" id="tags"></div></fieldset>
+        <div class="field"><span class="lab" data-t="u_cover"></span><label class="pic" id="coverBox"><input type="file" id="cover" accept="image/*"><span data-t="u_cover_s"></span></label></div>
+        <div class="field"><span class="lab" data-t="u_shots"></span><label class="btn line small pick"><input type="file" id="shots" accept="image/*" multiple><span data-t="u_shots_b"></span></label><div class="thumbs" id="thumbs"></div></div>
+        <div class="field"><label for="about" data-t="u_about"></label><textarea id="about" maxlength="3500"></textarea></div>
+        <div class="field"><label for="controls" data-t="u_controls"></label><input id="controls" maxlength="700" autocomplete="off"></div>
+        <fieldset class="field"><legend data-t="u_who"></legend>
+          <label class="opt"><input type="radio" name="vis" value="public" checked><span><b data-t="v_public"></b><i data-t="v_public_s"></i></span></label>
+          <label class="opt"><input type="radio" name="vis" value="link"><span><b data-t="v_link"></b><i data-t="v_link_s"></i></span></label>
+          <label class="opt"><input type="radio" name="vis" value="private"><span><b data-t="v_private"></b><i data-t="v_private_s"></i></span></label></fieldset>
+        <div class="field"><label class="opt"><input type="checkbox" id="phone"><span><b data-t="u_phone"></b></span></label>
+          <label class="opt"><input type="checkbox" id="threads"><span><b data-t="u_threads"></b><i data-t="u_threads_s"></i></span></label>
+          <label class="opt" id="agreeRow"><input type="checkbox" id="agree"><span><b data-t="u_agree"></b><i><a href="/terms" target="_blank" data-t="u_terms"></a></i></span></label></div>
+        <button class="btn" type="submit" id="go" data-t="u_go"></button>
+        <div class="prog" id="prog" hidden><div><i id="fill"></i></div><p class="hint" id="progText" role="status"></p></div>
+      </form>
+    </div>
+    <aside class="trust"><h2 data-t="w_title"></h2><dl>
+      <dt data-t="w1"></dt><dd data-t="w1d"></dd><dt data-t="w2"></dt><dd data-t="w2d"></dd><dt data-t="w3"></dt><dd data-t="w3d"></dd><dt data-t="w4"></dt><dd data-t="w4d"></dd><dt data-t="w5"></dt><dd data-t="w5d"></dd><dt data-t="w6"></dt><dd data-t="w6d"></dd></dl>
+      <p><a class="link" href="/terms" data-t="w_terms"></a></p><p><a class="link" href="/feedback?topic=developer" data-t="w_ask"></a></p></aside>
+  </div>
+</main>
+<footer><a href="/" data-t="home">Home</a> &nbsp; <a href="/feedback" data-t="f_feedback">Feedback</a> &nbsp; <a href="/privacy" data-t="f_privacy">Privacy</a></footer>
+<script src="/games.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

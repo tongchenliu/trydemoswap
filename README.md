@@ -38,3 +38,12 @@ Only add assets you made yourself. Fab, Megascans and MetaHuman content can't be
 Put the Measurement ID (`G-…`) in `public/analytics.js`; empty means off. It loads only after a visitor says yes, and never on the login, sign-up, reset or stats pages.
 
 Creating an account needs the personal-data tick. Each tick is stored in `consents` with the version of the privacy page. When `public/privacy.html` changes, update its date and `PRIVACY` in `src/worker.js`.
+
+## Uploaded games
+
+Developers upload a web build as a .zip at `/upload`. The browser unpacks it and sends the files one by one; `src/games.js` checks each one and stores it in the R2 bucket `trydemoswap-games`. `play/` is a second Worker that serves those files inside a sandbox, each copy at an address of its own (`https://<build>-<number>.trydemoswap.com`), so a game can't reach accounts, other games or other sites. The format is described at `/format`. Limits: 300 MB and 1,000 files per game, 5 games per account, and uploads stop at 9 GB in total to stay inside the free storage.
+
+To run both parts locally, start them one after the other:
+
+    npx wrangler dev --port 8799 --persist-to /tmp/ds --var "PLAY_ORIGIN:http://*.localhost:8798"
+    npx wrangler dev -c play/wrangler.dev.jsonc --port 8798 --persist-to /tmp/ds

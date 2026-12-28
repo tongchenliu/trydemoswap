@@ -7,7 +7,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/auth/*", "/clips/*"]
+    "run_worker_first": ["/api/*", "/auth/*", "/clips/*", "/g/*", "/img/*"]
   },
   // The site is served only at trydemoswap.com, so the workers.dev addresses stay off.
   "workers_dev": false,
@@ -15,5 +15,8 @@
   // Settings and keys added in the dashboard survive each deploy.
   "keep_vars": true,
   "d1_databases": [{ "binding": "DB", "database_name": "trydemoswap-db", "database_id": "fd30d1ef-ca29-47e1-a961-f1c01917624c" }],
+  // Uploaded games. play/ serves them on their own address, away from accounts.
+  "vars": { "PLAY_ORIGIN": "https://*.trydemoswap.com" },
+  "r2_buckets": [{ "binding": "GAMES", "bucket_name": "trydemoswap-games" }],
   "observability": { "enabled": true }
 }
