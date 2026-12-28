@@ -38,14 +38,15 @@ export default {
     const check = file === "index.html" && url.searchParams.get("ds") === "check", key = "g/" + host[2] + "/" + host[1] + "/" + file;
     const o = await env.GAMES.get(key, check ? {} : { range: req.headers, onlyIf: req.headers });
     if (!o) return no(404);
-    const h = new Headers({ ETag: o.httpEtag, "Accept-Ranges": "bytes", "Cache-Control": /\.html?$/i.test(file) ? "no-cache" : "private, max-age=86400", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Origin-Agent-Cluster": "?1", "Cross-Origin-Resource-Policy": "cross-origin", "X-Robots-Tag": "noindex", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), display-capture=()", "Content-Security-Policy": csp(main) });
+    // no-transform: Cloudflare must not add its own visitor counter to someone's game.
+    const h = new Headers({ ETag: o.httpEtag, "Accept-Ranges": "bytes", "Cache-Control": /\.html?$/i.test(file) ? "no-cache, no-transform" : "private, max-age=86400", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Origin-Agent-Cluster": "?1", "Cross-Origin-Resource-Policy": "cross-origin", "X-Robots-Tag": "noindex", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), display-capture=()", "Content-Security-Policy": csp(main) });
     if (host[1][0] === "t") h.set("Cross-Origin-Embedder-Policy", "require-corp");
     const packed = /\.(br|gz)$/i.exec(file), ext = (packed ? file.slice(0, -3) : file).split(".").pop().toLowerCase();
     h.set("Content-Type", TYPES[ext] || "application/octet-stream");
     if (packed) h.set("Content-Encoding", packed[1].toLowerCase() === "br" ? "br" : "gzip");
     if (!("body" in o) || !o.body) return new Response(null, { status: 304, headers: h });
     if (check) {
-      h.delete("ETag"); h.set("Cache-Control", "no-store");
+      h.delete("ETag"); h.set("Cache-Control", "no-store, no-transform");
       const tag = REPORT.replaceAll("MAIN", main); let done = false;
       const add = { element(e) { if (!done) { done = true; e.tagName === "head" ? e.prepend(tag, { html: true }) : e.before(tag, { html: true }); } } };
       return new HTMLRewriter().on("head", add).on("script", add).transform(new Response(o.body, { headers: h }));
