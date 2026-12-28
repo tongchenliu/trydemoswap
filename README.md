@@ -58,4 +58,4 @@ To run both parts locally, start them one after the other:
 
 ## Our own small games
 
-Their source is in `games/`, with a copy in `public/files/house/` that is used when a new version is published.
+Their source is in `games/`, with a copy in `public/files/house/` that is used when a new version is published. `tail-fling/game.js` uses the physics library Planck.js 1.4.2 (MIT) and is packed into one page with `esbuild game.js --bundle --minify --format=iife`.
