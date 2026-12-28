@@ -7,7 +7,7 @@
     a_drag: "Drag to turn it", a_tap: "Tap to pause or play", a_format: "File", a_tris: "Triangles", a_size: "Real size", a_len: "Length", a_bones: "Skeleton", a_ue: "Unreal Engine 5 bone names",
     a_secs: "{n} seconds, 30 fps", a_scale: "Not to scale: resize it in your engine.", a_glass: "Shown with a glass material. The file comes white: give it your engine's glass material.", a_still: "It stands still: the file has no skeleton and no animation.", a_nomesh: "The file holds bones and motion only. The person, props and place in the video are from a game and aren't part of it.",
     a_get: "Download", a_getting: "Downloading…", a_got: "Downloaded.", a_login: "Sign in to download", a_apply: "Tell us about your game", a_why_out: "You need an account first. Looking around is open to everyone.",
-    a_why_dev: "Downloads open once your game is on DemoSwap. Uploading isn't open yet, so leave us a note and we'll get back to you.", a_agree: "By downloading, you agree to the terms below.",
+    a_why_dev: "Downloads open once your game is on DemoSwap. Upload it first, then leave us a note and we'll switch them on for you.", a_agree: "By downloading, you agree to the terms below.",
     a_terms: "What you can do with it", a_t1: "Use it in your own games, free or paid, and change it as you like.", a_t2: "Put a demo of the game you use it in on DemoSwap when it's ready.", a_t3: "Don't resell it or share the files on their own.",
     a_close: "Close", e_not_developer: "Downloads are for developers with a game on DemoSwap.", e_assets_off: "Downloads aren't open yet.", e_not_found: "That asset isn't here any more."
   });
@@ -17,7 +17,7 @@
     a_drag: "左右拖动可以转着看", a_tap: "点一下暂停或继续", a_format: "文件", a_tris: "面数", a_size: "实际大小", a_len: "时长", a_bones: "骨骼", a_ue: "虚幻引擎 5 骨骼命名",
     a_secs: "{n} 秒，30 帧/秒", a_scale: "没有按真实大小制作，导入引擎后自己缩放一下。", a_glass: "图里套了玻璃材质。下载的文件是白色的，导入后换上引擎里的玻璃材质就行。", a_still: "它是静止的，文件里没有骨骼和动作。", a_nomesh: "下载的文件只有骨骼和动作。视频是游戏里的实录，里面的人物、道具和场景不包含在内。",
     a_get: "下载", a_getting: "正在下载…", a_got: "已下载。", a_login: "登录后下载", a_apply: "跟我们说说你的游戏", a_why_out: "下载需要先有账号，随便逛不用登录。",
-    a_why_dev: "你的游戏上了 DemoSwap 就能下载。上传功能还没开放，先给我们留言，我们会联系你。", a_agree: "下载即表示同意下面的使用规则。",
+    a_why_dev: "你的游戏上了 DemoSwap 就能下载。先上传游戏，再给我们留个言，我们就给你开通。", a_agree: "下载即表示同意下面的使用规则。",
     a_terms: "使用规则", a_t1: "可以用在自己的游戏里，免费或收费的都行，也可以随意修改。", a_t2: "用了素材的游戏，试玩版做好后要放到 DemoSwap 上。", a_t3: "不能转卖，也不能单独把素材文件发给别人。",
     a_close: "关闭", e_not_developer: "只有在 DemoSwap 有游戏的开发者才能下载。", e_assets_off: "下载还没开放。", e_not_found: "这个素材已经不在了。"
   });
