@@ -193,6 +193,16 @@ async function report(req, url, env, id) {
   return json({ ok: true });
 }
 
+// The site's own lemur games, in the order they're listed in settings: [{"id":1001,"en":"..."}]
+async function lemurs(env) {
+  const s = await env.DB.prepare("SELECT value FROM settings WHERE key='lemur_games'").first(), list = s ? JSON.parse(s.value) : [], out = [];
+  if (list.length) {
+    const r = await env.DB.prepare(`SELECT g.*, u.name AS dev FROM games g JOIN users u ON u.id=g.user_id WHERE g.id IN (${list.map(() => "?").join()}) AND g.removed=0 AND g.build IS NOT NULL AND g.visibility='public'`).bind(...list.map((x) => x.id)).all();
+    for (const x of list) { const g = r.results.find((y) => y.id === x.id); if (g) { const v = view(env, g); out.push({ id: v.id, title: v.title, tagline: v.tagline, en: x.en || "", cover: v.cover, tags: v.tags, phone: v.phone }); } }
+  }
+  return json({ games: out });
+}
+
 /* ---------- the site owner's side ---------- */
 async function boss(req, env) { const u = await mustUser(req, env.DB); if (!(await isAdmin(env.DB, u))) throw new Fail(403, "not_admin"); }
 async function reports(req, env) {
@@ -213,6 +223,7 @@ export async function games(req, url, env, ctx) {
   const m = req.method, p = url.pathname;
   if (p === "/api/games" && m === "POST") return create(req, url, env);
   if (p === "/api/my-games" && m === "GET") return myGames(req, env);
+  if (p === "/api/lemurs" && m === "GET") return lemurs(env);
   if (p === "/api/reports" && m === "GET") return reports(req, env);
   const x = /^\/api\/games\/(\d{1,9})(?:\/([a-z]+))?$/.exec(p); if (!x) return null;
   const id = Number(x[1]), act = x[2] || "";

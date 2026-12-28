@@ -180,3 +180,12 @@ p.help{margin:12px 0 0}
 .addr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px}.fmt .addr code{font-size:17px;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:11px 16px;overflow-wrap:anywhere}
 .fmt ol{margin:14px 0 0;padding-left:24px;max-width:70ch}.fmt li{margin:0 0 9px;padding-left:4px}
 @media (max-width:560px){.tree{grid-template-columns:1fr;gap:0}.tree span{padding:0 0 10px 18px}.tree b{margin-bottom:8px}.fmt th{width:104px;padding-right:14px}}
+
+/* our own small games */
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:8px 0 0}
+.lgame{display:block;background:var(--card);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s}.lgame:hover{transform:translateY(-3px)}.lgame:focus-visible{outline:3px solid #C98A00;outline-offset:3px}
+.lgame img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--ink)}.lgame .txt{padding:18px 22px 22px}.lgame h2{margin:0;font-size:25px}.lgame p{margin:4px 0 0;color:var(--soft)}.lgame .chips{margin-top:14px}.lgame .chips span{color:var(--ink);font-size:14px;padding:5px 11px}
+.lgame:first-child:nth-last-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}.lgame:first-child:nth-last-child(odd) h2{font-size:32px}
+.lmore{margin:34px 0 0}
+@media (max-width:760px){.lgrid{grid-template-columns:minmax(0,1fr);gap:18px}.lgame:first-child:nth-last-child(odd){display:block}.lgame:first-child:nth-last-child(odd) h2{font-size:25px}}
+@media (prefers-reduced-motion:reduce){.lgame{transition:none}}

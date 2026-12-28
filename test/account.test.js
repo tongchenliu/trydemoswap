@@ -390,3 +390,11 @@ test("forgotten drafts are thrown away, and there's a daily limit", async () => 
   await worker.scheduled({}, env); assert.equal(await proxy.env.GAMES.head(`draft/${id}/game`), null); assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM drafts").first()).n, 0);
   let last; for (let i = 0; i < 61; i++) last = await send({ files: page }); assert.equal(last.isError, true); assert.match(last.content[0].text, /Too many/);
 });
+
+test("the lemur page lists only what's in the setting and open to everyone", async () => {
+  const b = new Browser(); await b.join("a@ex.com"); assert.deepEqual((await b.go("/api/lemurs")).body, { games: [] });
+  const u = (await env.DB.prepare("SELECT id FROM users").first()).id, add = (id, vis, removed = 0) => env.DB.prepare("INSERT INTO games(id,user_id,title,tagline,about,controls,tags,phone,visibility,cover,build,removed,created_at,updated_at) VALUES(?,?,?,?,'secret notes','','casual,multi',1,?,'c.webp','s1',?,1,1)").bind(id, u, "狐猴 " + id, "line", vis, removed).run();
+  await add(1001, "public"); await add(1002, "link"); await add(1003, "public", 1); await add(1004, "public"); await add(1005, "public");
+  await env.DB.prepare("INSERT INTO settings(key,value) VALUES('lemur_games',?)").bind(JSON.stringify([{ id: 1004 }, { id: 1002 }, { id: 1003 }, { id: 1001, en: "Hop" }])).run();
+  const r = (await new Browser("7.7.7.7").go("/api/lemurs")).body.games; assert.deepEqual(r.map((g) => g.id), [1004, 1001]); assert.equal(r[1].en, "Hop"); assert.ok(!JSON.stringify(r).includes("secret")); assert.match(r[0].cover, /^\/img\/1004\//);
+});

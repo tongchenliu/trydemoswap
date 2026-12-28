@@ -11,7 +11,7 @@
       u_title: "Upload your game", u_title2: "Edit your game", u_sub: "Players try it right on the page, with nothing to install. It's free and goes live as soon as it's uploaded.",
       u_zip: "Game file", u_pick: "Choose a .zip, or drop it here", u_pick_s: "The web build of your game with index.html inside, up to 300 MB", u_pick2: "Choose a new .zip to replace the current version", u_pick2_s: "Leave this empty to keep the version that's live", u_ready: "{n} files, {mb} MB. Ready to upload.",
       u_how: "What goes in the zip? Steps for Unity, Godot and others", u_ai: "Made it with AI? Let your AI send it here",
-      a_copy: "Copy", a_copied: "Copied", a_here: "Your AI sent this game. It isn't public yet. Look it over, tick the last box, then press the button at the bottom.", a_new: "Your AI sent a new version of this game. Players still get the old one until you press the button at the bottom.", a_get: "Getting the game your AI sent…", a_signin: "Your AI sent a game. Sign in and you'll come straight back to it.", a_cover: "Made from the name. Click to use your own picture", e_no_draft: "This link has expired or was already used. Ask your AI to send the game again, or choose the file yourself.",
+      l_title: "Lemur games", l_sub: "Open one and play. Works on phones and computers, nothing to download, no account needed.", l_more: "Making a game yourself?", l_up: "Upload it and let people play", l_multi: "With a friend online", l_phone: "Works on phones", a_copy: "Copy", a_copied: "Copied", a_here: "Your AI sent this game. It isn't public yet. Look it over, tick the last box, then press the button at the bottom.", a_new: "Your AI sent a new version of this game. Players still get the old one until you press the button at the bottom.", a_get: "Getting the game your AI sent…", a_signin: "Your AI sent a game. Sign in and you'll come straight back to it.", a_cover: "Made from the name. Click to use your own picture", e_no_draft: "This link has expired or was already used. Ask your AI to send the game again, or choose the file yourself.",
       c_none: "Checked. No problems found.", c_title: "Checked. Please look at this before you upload:", c_case: "Upper and lower case don't match: the code asks for \"{a}\", but the file is called \"{b}\". It won't load.", c_missing: "\"{a}\" is used in {b} but isn't in the zip.", c_outside: "It loads something from {a}. Other sites are blocked here, so put that file in the zip.", c_online: "It seems to use an online server. That can't connect here yet.", c_heavy: "Players download about {a} MB before they can start. Under 50 MB is best, or many will leave.", c_maps: "We left out {a} source map files (.map). They would show your source code to players.", c_more: "and {a} more like this",
       u_name: "Name", u_tag: "One line about it", u_tags: "Type (pick 1 to 4)", u_cover: "Cover", u_cover_s: "Choose a picture, 16:9 looks best", u_cover_c: "Change picture", u_shots: "Screenshots (up to 4, optional)", u_shots_b: "Choose pictures", u_about: "About the game (optional)", u_controls: "Controls (optional)",
       u_who: "Who can play", v_public: "Everyone", v_public_s: "Anyone can play it. It joins the game list when that opens.", v_link: "People with the link", v_link_s: "It isn't listed. Only people you send the link to will find it.", v_private: "Only me", v_private_s: "Try it yourself first, then open it up.",
@@ -35,7 +35,7 @@
       u_title: "上传你的游戏", u_title2: "修改游戏", u_sub: "玩家在网页里点开就能玩，不用安装。免费，传完马上上线。",
       u_zip: "游戏文件", u_pick: "选一个 .zip，或者拖到这里", u_pick_s: "游戏的网页版，里面要有 index.html，最大 300 MB", u_pick2: "选一个新的 .zip，换掉现在的版本", u_pick2_s: "不选就保留现在的版本", u_ready: "{n} 个文件，{mb} MB，可以上传。",
       u_how: "压缩包里要放什么？看 Unity、Godot 等怎么导出", u_ai: "用 AI 做的？让它直接传过来",
-      a_copy: "复制", a_copied: "已复制", a_here: "你的 AI 把游戏送到了，现在还没公开。看一遍，勾上最后一格，再点最下面的按钮。", a_new: "你的 AI 送来了这款游戏的新版本。点最下面的按钮之前，玩家玩到的还是旧版。", a_get: "正在取你的 AI 送来的游戏…", a_signin: "你的 AI 送来了一款游戏。先登录，登录完会直接回到这里。", a_cover: "先用名字做了一张，点这里换成你自己的图", e_no_draft: "这个链接过期了，或者已经用过了。让你的 AI 再传一次，或者自己选文件。",
+      l_title: "狐猴小游戏", l_sub: "点开就能玩，手机电脑都行，不用下载，也不用登录。", l_more: "你也在做游戏？", l_up: "传上来，让大家玩", l_multi: "能和朋友联机", l_phone: "手机能玩", a_copy: "复制", a_copied: "已复制", a_here: "你的 AI 把游戏送到了，现在还没公开。看一遍，勾上最后一格，再点最下面的按钮。", a_new: "你的 AI 送来了这款游戏的新版本。点最下面的按钮之前，玩家玩到的还是旧版。", a_get: "正在取你的 AI 送来的游戏…", a_signin: "你的 AI 送来了一款游戏。先登录，登录完会直接回到这里。", a_cover: "先用名字做了一张，点这里换成你自己的图", e_no_draft: "这个链接过期了，或者已经用过了。让你的 AI 再传一次，或者自己选文件。",
       c_none: "检查完了，没发现问题。", c_title: "检查完了，上传前先看一下：", c_case: "大小写对不上：代码里写的是\"{a}\"，文件其实叫\"{b}\"，这样会加载不出来。", c_missing: "{b} 里用到了\"{a}\"，但压缩包里没有这个文件。", c_outside: "它要从 {a} 加载东西。我们这里会拦住外部网站，请把那个文件放进压缩包。", c_online: "它好像要连自己的服务器，暂时还连不上。", c_heavy: "玩家要先下载大约 {a} MB 才能开始。最好在 50 MB 以内，不然很多人会等不及。", c_maps: "已经帮你去掉 {a} 个源码映射文件（.map），它们会让玩家看到你的源代码。", c_more: "还有 {a} 处类似的问题",
       u_name: "游戏名字", u_tag: "一句话介绍", u_tags: "类别（选 1 到 4 个）", u_cover: "封面", u_cover_s: "选一张图，16:9 的横图最好看", u_cover_c: "换一张", u_shots: "截图（最多 4 张，可不传）", u_shots_b: "选图片", u_about: "详细介绍（可不填）", u_controls: "怎么操作（可不填）",
       u_who: "谁能玩", v_public: "所有人", v_public_s: "谁都能玩。游戏大厅开放后，也会出现在里面。", v_link: "拿到链接的人", v_link_s: "不会出现在列表里，只有你发了链接的人才能找到。", v_private: "只有我自己", v_private_s: "先自己试一遍，再开放给别人。",
@@ -268,6 +268,17 @@
         try { if (draft.cover) await setCover(await bring("cover"), "u_cover_c"); else if (!now) { if (document.fonts) await document.fonts.load("800 100px 'Bricolage Grotesque Variable'").catch(function () { }); await setCover(await nameCover(draft.title || "Demo"), "a_cover"); } } catch (e) { }
         D.paint();
       }
+    },
+
+    lemurs: async function (D) {
+      var t = D.t, $ = D.$, list; try { list = (await D.api("/api/lemurs")).games; } catch (e) { D.say(e.message); return; }
+      D.onLang.push(function () {
+        var zh = window.DS.lang() === "zh"; document.title = t("l_title") + " | DemoSwap";
+        $("lgrid").replaceChildren.apply($("lgrid"), list.map(function (g, i) {
+          var a = el("a", "lgame"), img = pic(g.cover), two = /^(.*?[\u4e00-\u9fff]\S*)\s+([A-Za-z].*)$/.exec(g.title), d = el("div", "txt"), c = el("p", "chips flat"); a.href = "/g/" + g.id; img.width = 1280; img.height = 720; if (i < 2) img.loading = "eager";
+          d.append(el("h2", "", two ? two[zh ? 1 : 2] : g.title), el("p", "", !zh && g.en || g.tagline)); if (g.tags.indexOf("multi") >= 0) c.append(el("span", "", t("l_multi"))); if (g.phone) c.append(el("span", "", t("l_phone"))); d.append(c); a.append(img, d); return a;
+        }));
+      }); D.paint(); $("lmore").hidden = false;
     },
 
     ai: async function (D) {
