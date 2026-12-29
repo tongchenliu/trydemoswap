@@ -18,6 +18,8 @@ export function platform() {
     load(k) { try { return store.getItem(k); } catch (e) { return null; } },
     save(k, v) { try { store.setItem(k, v); return true; } catch (e) { return false; } },
     audio() { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } },
+    // one piece of music as bytes; not from a local file
+    music: (n) => (location.protocol === "file:" ? Promise.reject(new Error("local")) : fetch("music/" + n + ".mp3").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("music"))))),
     vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } },
     share: null, // a mini game puts a function here; the game then shows a button for it
     frame(f) { requestAnimationFrame(f); },

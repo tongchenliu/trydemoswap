@@ -141,6 +141,13 @@ function noise(v,f,t,type,wait){if(silent())return;if(!nb){nb=ac.createBuffer(1,
 function bar(f,v,wait){tone(f,.62,"sine",v,0,wait);tone(f*2,.26,"triangle",v*.34,0,wait);tone(f*4,.07,"sine",v*.4,0,wait);noise(v*.22,2600,.018,"highpass",wait)}
 var STEPS=[0,2,4,7,9];
 function pitch(n){var k=n<16?n:11+[0,2,4,3,1][(n-16)%5];return 293.66*Math.pow(2,(STEPS[k%5]+12*Math.floor(k/5))/12)}
+/* ---- music: quiet loops from our own pieces, next to the page; silent while the page is hidden ---- */
+var bgm=(function(){var LEN={piano:102.807347,ballad:91.440363,swing:33.965442,fifties:39.170068,sixties:38.695238},cur=null,bufs={},busy={},last=null;
+  function load(ac,n){if(bufs[n]||busy[n])return;busy[n]=1;fetch("music/"+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){var p=ac.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no)})}).then(function(b){bufs[n]=b},function(){setTimeout(function(){busy[n]=0},15000)})}
+  document.addEventListener("visibilitychange",function(){if(last)try{document.hidden?last.suspend():last.resume()}catch(e){}});
+  return function(ac,n,v){if(!ac||location.protocol==="file:")return;last=ac;if(ac.state!=="running")return;
+    if(!cur||cur.n!==n){if(v>0)load(ac,n);if(bufs[n]){if(cur){cur.g.gain.setTargetAtTime(0,ac.currentTime,.4);cur.s.stop(ac.currentTime+2.5)}var g=ac.createGain(),s=ac.createBufferSource();g.gain.value=0;s.buffer=bufs[n];s.loop=true;s.loopStart=.1;s.loopEnd=.1+LEN[n];s.connect(g);g.connect(ac.destination);s.start(0,.1);cur={n:n,g:g,s:s,v:0}}}
+    if(cur&&cur.n===n&&cur.v!==v){cur.v=v;cur.g.gain.cancelScheduledValues(ac.currentTime);cur.g.gain.setTargetAtTime(v,ac.currentTime,v?.7:.08)}}})();
 function buzz(ms){try{if(!mute&&!quiet&&navigator.vibrate&&mode!=="menu")navigator.vibrate(ms)}catch(e){}}
 
 /* ---- sizes: the field is always 720 x 1120 (or lying on its side), so every screen is equally hard ---- */
@@ -406,7 +413,7 @@ addEventListener("blur",away);document.addEventListener("visibilitychange",funct
 /* ---- run ---- */
 var last=0,acc=0,hook={clean:false};
 function frame(d){look=null;if(!paused){if(stop>0){stop-=d;d*=.1}acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}}if(show>0&&live())look=see(aim)}
-function loop(n){var d=last?Math.min(.05,(n-last)/1000):0;last=n;if(!hook.hold){frame(d);draw()}requestAnimationFrame(loop)}
+function loop(n){var d=last?Math.min(.05,(n-last)/1000):0;last=n;if(!hook.hold){frame(d);draw()}bgm(ac,"ballad",mute?0:paused?.14:.4);requestAnimationFrame(loop)}
 document.title=T.name;cv.setAttribute("aria-label",T.name+": "+T.how);
 hook.state=function(){return{mode:mode,paused:paused,G:G,t:t,z:z,ox:ox,oy:oy,land:land,save:save,btn:btn,label:label,aim:aim,show:show,look:look,hint:hint,endT:endT,mute:mute,W:W,H:H,ui:ui,note:note}};hook.begin=begin;hook.menu=toMenu;hook.px=function(p){p=px(p);return[p[0]*ui,p[1]*ui]};hook.best=function(k){return best(k)};hook.shoot=shoot;hook.swap=swap;hook.stage=function(o){G=Round(o);back=null};hook.zoom=function(k,x,y){z*=k;ox=W/2-x*z;oy=H/2-y*z;back=null;sprites=null};hook.tick=function(d){for(var n=Math.round(d*60);n-->0;)frame(1/60)};hook.draw=draw;hook.theme=function(n){theme=n;back=null};hook.set=function(o){for(var k in o){if(k==="show")show=o[k];if(k==="aim"){aim=aimS=o[k]}if(k==="joy")me.joy=o[k];if(k==="label")label=o[k]}};
 window.lemurlinks=hook;size();toMenu();requestAnimationFrame(loop);

@@ -33,6 +33,13 @@ function noise(v,f,t,type,wait){if(mute||!ac||quiet)return;if(!nb){nb=ac.createB
 function piano(f,v,wait){tone(f,.55,"triangle",v,0,wait);tone(f*2,.3,"sine",v*.45,0,wait);tone(f*3,.12,"sine",v*.18,0,wait)}
 var STEP=[0,2,4,7,9];
 function pitch(n){var k=n<20?n:15+[0,2,4,2,3,1,4,3][(n-20)%8];return 261.63*Math.pow(2,(STEP[k%5]+12*Math.floor(k/5)+(fever>0?2:0))/12)}
+/* ---- music: quiet loops from our own pieces, next to the page; silent while the page is hidden ---- */
+var bgm=(function(){var LEN={piano:102.807347,ballad:91.440363,swing:33.965442,fifties:39.170068,sixties:38.695238},cur=null,bufs={},busy={},last=null;
+  function load(ac,n){if(bufs[n]||busy[n])return;busy[n]=1;fetch("music/"+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){var p=ac.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no)})}).then(function(b){bufs[n]=b},function(){setTimeout(function(){busy[n]=0},15000)})}
+  document.addEventListener("visibilitychange",function(){if(last)try{document.hidden?last.suspend():last.resume()}catch(e){}});
+  return function(ac,n,v){if(!ac||location.protocol==="file:")return;last=ac;if(ac.state!=="running")return;
+    if(!cur||cur.n!==n){if(v>0)load(ac,n);if(bufs[n]){if(cur){cur.g.gain.setTargetAtTime(0,ac.currentTime,.4);cur.s.stop(ac.currentTime+2.5)}var g=ac.createGain(),s=ac.createBufferSource();g.gain.value=0;s.buffer=bufs[n];s.loop=true;s.loopStart=.1;s.loopEnd=.1+LEN[n];s.connect(g);g.connect(ac.destination);s.start(0,.1);cur={n:n,g:g,s:s,v:0}}}
+    if(cur&&cur.n===n&&cur.v!==v){cur.v=v;cur.g.gain.cancelScheduledValues(ac.currentTime);cur.g.gain.setTargetAtTime(v,ac.currentTime,v?.7:.08)}}})();
 function buzz(ms){try{if(!mute&&!quiet&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 
 /* ---- what falls: r size, p points ---- */
@@ -237,7 +244,7 @@ function hud(){
   else{shade(.36);y=H>W?H*.27:112;text(T.over,cx,y,34);text(String(score),cx,y+66,78,"center","#ffe27a");text(isBest?T.newBest:T.best+" "+best,cx,y+124,isBest?26:21,"center",isBest?"#ffe27a":"#fff",700);if(longest>4)text(T.long.replace("{n}",longest),cx,y+154,18,"center","#d9f2dc",600);if(t-overAt>.45)button(T.again,cx,y+214,Math.min(260,FW*.6),62,play,25)}
   g.save();g.translate(W-32,30);g.strokeStyle="rgba(20,54,42,.75)";g.fillStyle="#fff";for(i=0;i<2;i++){g.lineWidth=i?2.6:6.5;g.strokeStyle=i?"#fff":"rgba(20,54,42,.75)";g.lineCap=g.lineJoin="round";g.beginPath();g.moveTo(-11,-4);g.lineTo(-6,-4);g.lineTo(1,-10);g.lineTo(1,10);g.lineTo(-6,4);g.lineTo(-11,4);g.closePath();g.stroke();if(i)g.fill();g.beginPath();if(mute){g.moveTo(6,-5);g.lineTo(14,5);g.moveTo(14,-5);g.lineTo(6,5)}else{g.arc(2,0,7,-.8,.8);g.moveTo(11.4,-8.6);g.arc(2,0,12.7,-.75,.75)}g.stroke()}g.restore()}
 var last=0,acc=0;
-function loop(n){var d=last?Math.min(.05,(n-last)/1000):0;last=n;if(!paused){if(stop>0){stop-=d;d*=.08}acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}}draw();requestAnimationFrame(loop)}
+function loop(n){var d=last?Math.min(.05,(n-last)/1000):0;last=n;if(!paused){if(stop>0){stop-=d;d*=.08}acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}}bgm(ac,"swing",mute?0:paused?.14:.36);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* used by the tests only */
 window.catching={items:function(){return items.map(function(o){return{k:o.k,x:(o.sx-FX)/FW,left:o.at-now,bad:!!KIND[o.k].bad}})},get state(){return{mode:mode,score:score,hearts:hearts,streak:streak,longest:longest,wave:wave,now:now,fever:fever,x:me.x,paused:paused,mute:mute,W:W,H:H,S:S,FX:FX,FW:FW,GY:GY,btn:btn.map(function(b){return[(b.x+b.w/2)/S,(b.y+b.h/2)/S]})}},

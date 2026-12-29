@@ -21,9 +21,9 @@ import { headAt, backAt, neckAt, line, blob, rings, skin } from "../mini.js";
 '''
 def leap():
     s=S('/home/claude/leap4/index.html','(function(){\n','\n})();\n</script>')
-    s.cut('var cv=document','var COL=','var g=K.g,W=960,H=600,S=1,TAU=Math.PI*2,T,WORN={},'+'''
-ZH={how:"按住蓄力，松开起跳",best:"最好",perfect:"正中间",edge:"好险！",skip:"飞过 {n} 根！",tier:["","绿色！空中再按一下，二段跳","蓝色！跳的落点看得清清楚楚","紫色！空中能跳三次","金色！附近的水果自己飞过来","红色！空中按住，慢慢飘","彩虹！什么都不怕，分数翻倍"],spare:"多了一条命！",five:"连中 5 次，多一条命！",used:"用掉一条命",hint1:"快跳！树枝要塌了",scene:["黄昏的森林","河边","夜里的蘑菇林","石头林","暴风雨来了"],lap:"第 {n} 圈，更难了",stomp:"踩它！",spike:"有刺，别踩！",hit:"踩扁！",twice:"再来一下！",chain:"{n} 连踩！",drop:"掉了一级颜色",spill:"水果撒了！"},
-EN={how:"Hold to charge, let go to leap",best:"Best",perfect:"Dead centre",edge:"Phew!",skip:"Flew past {n}!",tier:["","Green! Press again in the air: double jump","Blue! See where you'll land","Purple! Three jumps in a row","Gold! Fruit flies to you","Red! Hold in the air to float","Rainbow! Nothing can stop you, double points"],spare:"One spare life!",five:"Five in a row: one more life!",used:"Spare life used",hint1:"Jump! This branch is giving way",scene:["Dusk forest","By the river","Mushrooms at night","The stone forest","Storm in the bamboo"],lap:"Round {n}: harder",stomp:"Stomp it!",spike:"Spikes! Keep off",hit:"Squash!",twice:"Once more!",chain:"{n} in a row!",drop:"You lost a colour",spill:"You dropped your fruit!"};
+    s.cut('var cv=document','var COL=','var g=K.g,W=960,H=600,S=1,TAU=Math.PI*2,T,zh=true,WORN={},'+'''
+ZH={how:"按住蓄力，松开起跳",best:"最好",perfect:"正中间",edge:"好险！",skip:"飞过 {n} 根！",tier:["","绿色！空中再按一下，二段跳","蓝色！跳的落点看得清清楚楚","紫色！空中能跳三次","金色！附近的水果自己飞过来","红色！空中按住，慢慢飘","彩虹！什么都不怕，分数翻倍"],spare:"多了一条命！",five:"连中 5 次，多一条命！",used:"用掉一条命",hint1:"快跳！树枝要塌了",scene:["黄昏的森林","河边","夜里的蘑菇林","石头林","暴风雨来了"],lap:"第 {n} 圈，更难了",stomp:"踩它！",spike:"有刺，别踩！",hit:"踩扁！",twice:"再来一下！",chain:"{n} 连踩！",drop:"掉了一级颜色",spill:"水果撒了！",refill:"跳跃回满！空中还能再跳三下",flock:"红雀来了！踩着它们飞",epic:["","","二连踩","踏风而行","凌空飞渡","追云逐月","云中漫步","云中漫步","九天揽月","九天揽月","狐猴大王"],longest:"最长连踩："},
+EN={how:"Hold to charge, let go to leap",best:"Best",perfect:"Dead centre",edge:"Phew!",skip:"Flew past {n}!",tier:["","Green! Press again in the air: double jump","Blue! See where you'll land","Purple! Three jumps in a row","Gold! Fruit flies to you","Red! Hold in the air to float","Rainbow! Nothing can stop you, double points"],spare:"One spare life!",five:"Five in a row: one more life!",used:"Spare life used",hint1:"Jump! This branch is giving way",scene:["Dusk forest","By the river","Mushrooms at night","The stone forest","Storm in the bamboo"],lap:"Round {n}: harder",stomp:"Stomp it!",spike:"Spikes! Keep off",hit:"Squash!",twice:"Once more!",chain:"{n} in a row!",drop:"You lost a colour",spill:"You dropped your fruit!",refill:"Jumps refilled! Three more in the air",flock:"Red birds! Hop from one to the next",epic:["","","Double stomp","Windwalker","Over the treetops","Cloud chaser","Walking on clouds","Walking on clouds","Moon catcher","Moon catcher","Lemur King"],longest:"Longest run: "};
 var FONT='"Trebuchet MS","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 ''')
     s.cut('var COL=','function size()')
@@ -32,7 +32,7 @@ var FONT='"Trebuchet MS","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
     s.r('var G=1500,mode="title"','var G=1500,mode="play"')
     s.cut('var best={1:0,2:0};','function rnd()','var best=0;\n')
     s.cut('function start(n,s){','function live()','''function start(s){
-  seed=s||1+Math.floor(Math.random()*2e9);N=[];B=[];F=[];P=[];msg=[];cam=-W*.3;camY=0;zoom=1;stop=0;over=0;shake=0;t=0;warned=false;isBest=false;mode="play";E=[];clk=0;ban=null;sa=sb=0;sm=1;
+  seed=s||1+Math.floor(Math.random()*2e9);N=[];B=[];F=[];P=[];msg=[];cam=-W*.3;camY=0;zoom=1;stop=0;over=0;shake=0;t=0;warned=false;isBest=false;mode="play";E=[];clk=0;ban=null;sa=sb=0;sm=1;told=flockTold=false;epic=null;punch=0;top=0;
   N.push(bough(0,0,0,190));PL=[lem(0,0)];for(var i=0;i<9;i++)grow();big=null;
 }
 ''')
@@ -66,7 +66,7 @@ var FONT='"Trebuchet MS","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
     s.cut('fill();var glow=PL.some(','g.beginPath();g.ellipse(x,y+22+d*.5,15,8','fill();g.fillStyle="rgba(255,214,120,.5)";')
     s.r('  if(glow){g.strokeStyle="rgba(160,236,255,"+(.8-.6*k)+")";g.lineWidth=4;g.beginPath();g.ellipse(x,y+14,w+10+k*14,34+k*8,0,0,TAU);g.stroke()}\n','')
     s.cut('var SKIN=[','function aim(p)','''function lemur(p){
-  if(p.blk>0&&!p.flo&&Math.floor(t*14)%2)return;glow(p);var c=p.hold>=0?power(p):0,sq=p.sq+c*.36,air=p.air&&!p.flo,wob=p.wob>0&&!p.air?p.wob:0,fl=wob?Math.sin(t*34):0,pts=[[-10,-14]],l=skin.b,d=skin.d;g.save();g.translate(p.x+(c>.92?Math.sin(t*70)*1.2:0),p.y);g.rotate(p.rot*.7+(wob?p.wd*(.34*wob+.16*fl*wob):0));if(p.spin>0){g.translate(0,-26);g.rotate((1-p.spin)*TAU);g.translate(0,26)}g.scale(1+sq*.45,1-sq*.55);
+  ribbon(p);if(p.blk>0&&!p.flo&&Math.floor(t*14)%2)return;glow(p);var c=p.hold>=0?power(p):0,sq=p.sq+c*.36,air=p.air&&!p.flo,wob=p.wob>0&&!p.air?p.wob:0,fl=wob?Math.sin(t*34):0,pts=[[-10,-14]],l=skin.b,d=skin.d;g.save();g.translate(p.x+(c>.92?Math.sin(t*70)*1.2:0),p.y);g.rotate(p.rot*.7+(wob?p.wd*(.34*wob+.16*fl*wob):0));if(p.spin>0){g.translate(0,-26);g.rotate((1-p.spin)*TAU);g.translate(0,26)}g.scale(1+sq*.45,1-sq*.55);
   var n=18,sw=Math.sin(t*(air?9:2.4))*(air?5:7);for(var i=1;i<=n;i++){var u=i/n;pts.push([-13-(air?54*u:34*Math.sin(u*2.5))+(air?0:sw*u),-13-(air?14*Math.sin(u*3)-sw*u:66*u-12*u*u)])}
   rings(pts,12);backAt(-3,-22,.3,0,WORN);
   var L=function(a,b,e,f){line([[a,b],[e,f]],7,l);blob(e,f,4.3,3.8,0,d,1.5)};
@@ -82,7 +82,7 @@ var FONT='"Trebuchet MS","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
     s.r('for(var i=0;i<p.life;i++){g.font="16px "+FONT;g.textAlign="center";g.textBaseline="middle";g.fillText("\\ud83d\\udc9b",x+w/2+14+i*19,y+1)}','for(var i=0;i<p.life;i++){var hx=x+w/2+17+i*21;g.beginPath();g.moveTo(hx,y+8);g.bezierCurveTo(hx-14,y-1,hx-7,y-12,hx,y-4);g.bezierCurveTo(hx+7,y-12,hx+14,y-1,hx,y+8);g.lineWidth=4;g.strokeStyle="rgba(24,22,52,.75)";g.stroke();g.fillStyle="#ffd24a";g.fill()}')
     s.r('if(!duo&&p.run>0&&mode==="play")','if(p.run>0&&mode==="play")')
     s.cut('function shade(a)','function draw(){')
-    s.r('(1+Math.max(0,m.l-.85)*2.4):23,','(1+Math.max(0,m.l-.85)*2.4):H>W?29:23,').r('btn=[];sky();','sky();').r('leafsea();weather();mark();hud();','leafsea();weather();hud();')
+    s.r('(1+Math.max(0,m.l-.85)*2.4):23,','(1+Math.max(0,m.l-.85)*2.4):H>W?29:23,').r('btn=[];sky();','sky();').r('leafsea();weather();epicDraw();mark();hud();','leafsea();weather();epicDraw();hud();')
     s.r('  var o=online&&me===0?[1,0]:[0,1];if(mode==="play")PL.forEach(function(p){if(!p.away)aim(p)});o.forEach(function(i){if(PL[i]&&!PL[i].away)lemur(PL[i])});\n','  if(mode==="play")aim(PL[0]);lemur(PL[0]);\n')
     s.r('if(online)send(["k",e.id]);','',2); s.r('if(online)send(["k",e.id])','',0)
     s.r('var sp=PL[online?me:0],top=online?sp.at:hi,','var top=hi,'); s.r('c0=null,','')
@@ -94,7 +94,7 @@ function hud(){var u=H>W?1.4:1,cx=W/2,p=PL[0];text(String(score()),cx,46*u,46*u)
 /* ---- the scene ---- */
 return{
   get S(){return S},get mode(){return mode},get p(){return PL[0]},get N(){return N},score:score,G:G,vel:vel,range:range,
-  begin:function(b){T=K.zh?ZH:EN;best=b||0;size();start(host.seed)},resize:size,dress:function(w){WORN=w},
+  begin:function(b){zh=K.zh;T=zh?ZH:EN;best=b||0;size();start(host.seed)},resize:size,dress:function(w){WORN=w},
   frame:function(d){if(mode==="play")clk+=d;if(stop>0){stop-=d;d*=.08}var n=d>1/50?4:3;for(var i=0;i<n;i++)step(d/n);if(PL[0].lit>0)PL[0].lit-=d;if(mode==="over"&&t-over>1.05&&!over.told){mode="told";host.over(score())}},
   draw:function(){var c=K.P.canvas;g.setTransform(c.width/W,0,0,c.height/H,0,0);draw()},
   down:function(){press(PL[0])},move:function(){},up:function(){release(PL[0])},key:function(c,on){if(c==="Space"||c==="Enter"||c==="ArrowUp")on?press(PL[0]):release(PL[0])},rest:function(){PL[0].hold=-1;PL[0].held=false}

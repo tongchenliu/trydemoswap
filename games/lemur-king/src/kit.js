@@ -57,6 +57,15 @@ export function button(key, s, x, y, w, h, run, o) {
 /* ---------- sound: everything is synthesised ---------- */
 let ac = null, out = null, nb = null;
 export function wake() { if (!ac) { ac = K.P.audio(); if (ac) { out = ac.createDynamicsCompressor(); out.connect(ac.destination); } } if (ac && ac.state === "suspended") ac.resume(); }
+// quiet loops from our own pieces: one plays at a time, the next one fades in
+const LEN = { piano: 102.807347, swing: 33.965442, fifties: 39.170068, sixties: 38.695238 }, bufs = {}, busy = {}; let cur = null;
+function fetchTune(n) { if (bufs[n] || busy[n]) return; busy[n] = 1; K.P.music(n).then((a) => new Promise((ok, no) => { const p = ac.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); })).then((b) => { bufs[n] = b; }, () => { setTimeout(() => { busy[n] = 0; }, 20000); }); }
+export function music(n, v) {
+  if (!ac || ac.state !== "running") return; if (K.mute) v = 0;
+  if (!cur || cur.n !== n) { if (v > 0) fetchTune(n); if (bufs[n]) { if (cur) { cur.g.gain.setTargetAtTime(0, ac.currentTime, .4); cur.s.stop(ac.currentTime + 2.5); } const g = ac.createGain(), s = ac.createBufferSource(); g.gain.value = 0; s.buffer = bufs[n]; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LEN[n]; s.connect(g); g.connect(ac.destination); s.start(0, .1); cur = { n, g, s, v: 0 }; } }
+  if (cur && cur.n === n && cur.v !== v) { cur.v = v; cur.g.gain.cancelScheduledValues(ac.currentTime); cur.g.gain.setTargetAtTime(v, ac.currentTime, v ? .7 : .08); }
+}
+export const hush = (on) => { if (ac) on ? ac.suspend() : ac.resume(); };
 export const sound = () => (K.mute || K.quiet ? null : ac);
 export const context = () => ac;
 export function tone(f, len, type, v, to, wait) { if (!sound()) return; const o = ac.createOscillator(), k = ac.createGain(), n = ac.currentTime + (wait || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + len); k.gain.setValueAtTime(.0001, n); k.gain.exponentialRampToValueAtTime(v || .1, n + .01); k.gain.exponentialRampToValueAtTime(.0001, n + len); o.connect(k); k.connect(out); o.start(n); o.stop(n + len + .02); }

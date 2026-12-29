@@ -39,6 +39,13 @@ const CRASH = {
   thatch(p) { noise(.22 * p, 2300, .2, "bandpass", 0, .7); noise(.1 * p, 5200, .14, "highpass", .04); },
 };
 function rumble(p) { noise(.3 * p, 170, .9 + .5 * p); noise(.13 * p, 700, .7, "lowpass", .08); }
+/* ---- music: quiet loops from our own pieces, next to the page; silent while the page is hidden ---- */
+var bgm=(function(){var LEN={piano:102.807347,ballad:91.440363,swing:33.965442,fifties:39.170068,sixties:38.695238},cur=null,bufs={},busy={},last=null;
+  function load(ac,n){if(bufs[n]||busy[n])return;busy[n]=1;fetch("music/"+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){var p=ac.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no)})}).then(function(b){bufs[n]=b},function(){setTimeout(function(){busy[n]=0},15000)})}
+  document.addEventListener("visibilitychange",function(){if(last)try{document.hidden?last.suspend():last.resume()}catch(e){}});
+  return function(ac,n,v){if(!ac||location.protocol==="file:")return;last=ac;if(ac.state!=="running")return;
+    if(!cur||cur.n!==n){if(v>0)load(ac,n);if(bufs[n]){if(cur){cur.g.gain.setTargetAtTime(0,ac.currentTime,.4);cur.s.stop(ac.currentTime+2.5)}var g=ac.createGain(),s=ac.createBufferSource();g.gain.value=0;s.buffer=bufs[n];s.loop=true;s.loopStart=.1;s.loopEnd=.1+LEN[n];s.connect(g);g.connect(ac.destination);s.start(0,.1);cur={n:n,g:g,s:s,v:0}}}
+    if(cur&&cur.n===n&&cur.v!==v){cur.v=v;cur.g.gain.cancelScheduledValues(ac.currentTime);cur.g.gain.setTargetAtTime(v,ac.currentTime,v?.7:.08)}}})();
 function buzz(ms) { try { if (!mute && !quiet && navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
 
 /* ---------- what things are made of ----------
@@ -446,7 +453,7 @@ const STEP = 1 / 60; const ready = size; size = () => { ready(); fresh(); }; rem
 load(0); let last = 0, acc = 0, pace = 1;
 function loop(n) {
   let d = Math.min(.05, (n - last) / 1000 || 0); last = n; look(d); lively(d, n); let to = 1; if (freeze > 0) { freeze -= d; to = pace = .02; } else if (slowFor > 0) { slowFor -= d; to = slowTo; } pace += (to - pace) * (1 - Math.exp(-(to < pace ? 40 : 7) * d)); if (freeze <= 0 && pace < .1) pace = to;
-  acc += d * pace; let c = 0; while (acc >= STEP) { step(STEP); acc -= STEP; if (++c > 3) { acc = 0; break; } } mix = Math.min(1, acc / STEP); draw(d); requestAnimationFrame(loop);
+  acc += d * pace; let c = 0; while (acc >= STEP) { step(STEP); acc -= STEP; if (++c > 3) { acc = 0; break; } } mix = Math.min(1, acc / STEP); draw(d); bgm(ac, "fifties", mute ? 0 : .38); requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 window.fling = { get state() { return { mode, level, fruits: fruits.filter((f) => !f.gone).length, team: team.join(""), now: loose ? loose.k : null, wait: loose && loose.wait, flying: !!flyer, stars, score, combo, wreck, bodies: items.length + pieces.length, pieces: pieces.length, pace, slow: slowFor, anchor: [sx(ANCHOR.x) / S, sy(ANCHOR.y) / S], ppm: ppm * cam.z / S, btn: btn.map((b) => [(b.x + b.w / 2) / S, (b.y + b.h / 2) / S]) }; },
